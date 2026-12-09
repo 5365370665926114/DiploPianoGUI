@@ -1,5 +1,6 @@
 -- Tab system. Pages are built lazily ONCE and then only shown/hidden, so switching tabs never
 -- rebuilds the UI, never restarts music and never creates a second player.
+local TweenService = game:GetService("TweenService")
 local Theme = require("Theme")
 local Signal = require("Signal")
 local C, F = Theme.Colors, Theme.Fonts
