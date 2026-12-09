@@ -149,6 +149,8 @@ export const songs = pgTable(
     songPayload: text("song_payload").notNull(),
     payloadFormat: text("payload_format").notNull().default("original"),
     coverUrl: text("cover_url"),
+    bpm: integer("bpm"),
+    sourceUrl: text("source_url"),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
