@@ -126,12 +126,14 @@ export async function fetchTalentlessPayload(slug: string, defaultBpm: number) {
   const url = SOURCE_ORIGIN + slug;
   let response: Response;
   try {
-    response = await fetch(url, { cache: "force-cache", next: { revalidate: 3600 }, signal: AbortSignal.timeout(10_000) });
+    response = await fetch(url, { cache: "force-cache", next: { revalidate: 3600 }, redirect: "error", signal: AbortSignal.timeout(10_000) });
   } catch {
     throw new ApiError(502, "SOURCE_UNAVAILABLE", "Não foi possível acessar o arquivo oficial do TALENTLESS.");
   }
   if (!response.ok) throw new ApiError(502, "SOURCE_UNAVAILABLE", `O arquivo TALENTLESS ${slug} não está disponível (HTTP ${response.status}).`);
-  const source = await response.text();
+  const declaredSize = Number(response.headers.get("content-length") ?? "0");
+  if (declaredSize > MAX_SOURCE_BYTES) throw new ApiError(502, "SOURCE_INVALID", "O arquivo TALENTLESS excede o limite permitido.");
+  const source = (await response.text()).replace(/^\\uFEFF/, "");
   if (!source || new TextEncoder().encode(source).byteLength > MAX_SOURCE_BYTES) {
     throw new ApiError(502, "SOURCE_INVALID", "O arquivo TALENTLESS está vazio ou excede o limite permitido.");
   }
