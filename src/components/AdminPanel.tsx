@@ -28,7 +28,8 @@ export function AdminPanel() {
   if (me === null) return <Login onDone={loadMe} />;
 
   return (
-    <div>
+    <div className="admin-shell">
+      <div className="admin-topbar"><div className="flex items-center gap-3"><span className="brand-mark">D</span><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-brand">DIPLO / CONTROL</p><p className="text-xs text-white/40">Painel de operações</p></div></div><span className="admin-role">{me.role.toUpperCase()}</span></div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Administração</h1>
@@ -36,15 +37,15 @@ export function AdminPanel() {
         </div>
         <button className={ghost} onClick={async () => { await api("/api/admin/logout", { method: "POST", body: {} }); setMe(null); }}>Sair</button>
       </div>
-      <div role="tablist" className="mt-6 flex gap-2 border-b border-line">
+      <div role="tablist" className="admin-tabs mt-7 flex gap-2 overflow-x-auto">
         {(["licenses", "events", "songs", "settings"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm ${tab === t ? "border-b-2 border-brand text-fg" : "text-dim hover:text-fg"}`}>
+            className={`admin-tab px-4 py-3 text-sm ${tab === t ? "is-active" : "text-dim hover:text-fg"}`}>
             {{ licenses: "Licenças", events: "Eventos", songs: "Músicas", settings: "Planos" }[t]}
           </button>
         ))}
       </div>
-      <div className="mt-6">
+      <div className="admin-content mt-6">
         {tab === "licenses" && <Licenses me={me} />}
         {tab === "events" && <Events />}
         {tab === "songs" && <Songs me={me} />}
@@ -67,7 +68,7 @@ function Login({ onDone }: { onDone: () => void }) {
     onDone();
   }
   return (
-    <form onSubmit={submit} className="mx-auto mt-16 max-w-sm space-y-4 rounded-2xl border border-line bg-panel p-8">
+    <form onSubmit={submit} className="admin-login mx-auto mt-16 max-w-sm space-y-4 rounded-2xl border border-line bg-panel p-8">
       <h1 className="text-xl font-semibold">Acesso administrativo</h1>
       <label className="block text-sm">Usuário<input className={input} value={f.username} autoComplete="username" onChange={(e) => setF({ ...f, username: e.target.value })} required /></label>
       <label className="block text-sm">Senha<input className={input} type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required minLength={8} /></label>
