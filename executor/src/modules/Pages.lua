@@ -132,9 +132,9 @@ local function buildSongList(U, parent, S, opts)
 				U.label(card, string.upper(tostring(meta)), { color = C.TextMuted, textSize = 9, font = F.Medium, truncate = true, position = UDim2.new(0, 12, 0, 160), size = UDim2.new(1, -24, 0, 12) })
 				local origin = song.source or song.source_name or song.origin
 				if origin then
-					local badge = U.pill(card, string.upper(tostring(origin)), C.Accent, { textColor = C.Accent })
-					badge.Frame.Position = UDim2.new(0, 12, 1, -11)
-					badge.Frame.AnchorPoint = Vector2.new(0, 1)
+					local badge = U.button(card, { text = string.upper(tostring(origin)), variant = "ghost", size = UDim2.new(0, 104, 0, 22), position = UDim2.new(0, 12, 1, -10), anchor = Vector2.new(0, 1), textSize = 9, radius = 10, onClick = function()
+						if song.source_url then S.Interface:CopyToClipboard(song.source_url, "Link original TALENTLESS") end
+					end })
 				end
 				U.button(card, { text = "▶", variant = "primary", size = UDim2.new(0, 42, 0, 30), position = UDim2.new(1, -12, 1, -10), anchor = Vector2.new(1, 1), radius = 10, onClick = function() playAt(i) end })
 				ref.star = U.button(card, { text = "☆", variant = "ghost", size = UDim2.new(0, 32, 0, 28), position = UDim2.new(1, -60, 1, -10), anchor = Vector2.new(1, 1), textSize = 16, onClick = function() toggleFav(song) end })
@@ -156,7 +156,8 @@ local function buildSongList(U, parent, S, opts)
 				drawCover(U, row, song, UDim2.new(0, 42, 0, 42), R.Sm).Position = UDim2.new(0, 8, 0.5, -21)
 				ref.title = U.label(row, song.title, { font = F.Medium, truncate = true, position = UDim2.new(0, 60, 0, 10), size = UDim2.new(1, -330, 0, 18) })
 				U.label(row, song.artist or "Artista desconhecido", { color = C.TextDim, textSize = Theme.Text.Small + 1, truncate = true, position = UDim2.new(0, 60, 0, 30), size = UDim2.new(1, -330, 0, 16) })
-				local meta = song.meta or song.category
+				local meta = song.bpm and ("BPM " .. tostring(song.bpm)) or song.meta or song.category
+				if song.source then meta = (meta and (meta .. " • ") or "") .. tostring(song.source) end
 				if meta then
 					U.label(row, meta, { color = C.TextMuted, textSize = Theme.Text.Small, xalign = Enum.TextXAlignment.Right, position = UDim2.new(1, -250, 0, 0), size = UDim2.new(0, 110, 1, 0), truncate = true })
 				end
@@ -304,7 +305,7 @@ local function communityPage(page, S)
 	U.label(card, "Exclusiva do plano PREMIUM. Seu plano atual não inclui acesso, e o servidor também bloqueia estas músicas.", { color = C.TextDim, wrap = true, xalign = Enum.TextXAlignment.Center, yalign = Enum.TextYAlignment.Top, position = UDim2.new(0.1, 0, 0, 98), size = UDim2.new(0.8, 0, 0, 44) })
 	U.button(card, { text = "Copiar link do portal", variant = "primary", size = UDim2.new(0, 190, 0, 36), position = UDim2.new(0.5, -95, 0, 160), onClick = function() S.Interface:CopyToClipboard(S.Api:PortalUrl(), "Link do portal") end })
 	local host = U.frame(page, { name = "Community", transparency = 1 })
-	local browser = songBrowser(U, host, S, { title = "Comunidade", subtitle = "Músicas enviadas pela comunidade", catalog = "community" })
+	local browser = songBrowser(U, host, S, { title = "Comunidade", subtitle = "Músicas da comunidade e do TALENTLESS — créditos ao criador original.", catalog = "community" })
 	local function apply()
 		local prem = S.License:IsPremium()
 		locked.Visible, host.Visible = not prem, prem
