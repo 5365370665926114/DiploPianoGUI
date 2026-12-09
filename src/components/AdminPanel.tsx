@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 interface Me { username: string; role: "owner" | "admin" | "viewer" }
 interface LicenseRow { id: string; user_id: number; key_prefix: string; plan: string; status: string; identity_proof: string; created_at: string; expires_at: string | null; revoked_at: string | null; revocation_reason: string | null }
 interface EventRow { id: string; event_type: string; roblox_user_id: number | null; license_id: string | null; created_at: string; metadata: unknown }
-interface SongRow { id: string; title: string; artist: string | null; category: string | null; catalog_type: string; is_active: boolean; payload_format: string }
+interface SongRow { id: string; title: string; artist: string | null; category: string | null; catalog_type: string; is_active: boolean; payload_format: string; bpm: number | null; source_url: string | null }
 interface Limits { dailyPlayLimit: number | null; historyLimit: number; favoritesLimit: number }
 
 const input = "w-full rounded-lg border border-line bg-coal px-3 py-2 text-sm outline-none focus:border-brand";
@@ -158,7 +158,7 @@ function Events() {
 function Songs({ me }: { me: Me }) {
   const [rows, setRows] = useState<SongRow[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
-  const [f, setF] = useState({ id: "", title: "", artist: "", category: "", catalog_type: "official", payload_format: "original", cover_url: "", song_payload: "" });
+  const [f, setF] = useState({ id: "", title: "", artist: "", category: "", catalog_type: "official", payload_format: "original", cover_url: "", bpm: "", source_url: "", song_payload: "" });
   const load = useCallback(async () => {
     const r = await api<{ items: SongRow[] }>("/api/admin/songs");
     if (r.ok) setRows(r.data.items);
@@ -168,7 +168,7 @@ function Songs({ me }: { me: Me }) {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const r = await api("/api/admin/songs", {
-      body: { ...f, artist: f.artist || null, category: f.category || null, cover_url: f.cover_url || null, is_active: true },
+      body: { ...f, artist: f.artist || null, category: f.category || null, cover_url: f.cover_url || null, bpm: f.bpm ? Number(f.bpm) : null, source_url: f.source_url || null, is_active: true },
     });
     setMsg(r.ok ? "Música salva." : r.message);
     if (r.ok) { setF({ ...f, id: "", title: "", song_payload: "" }); void load(); }
@@ -183,15 +183,15 @@ function Songs({ me }: { me: Me }) {
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full text-left text-sm">
-          <thead className="bg-coal text-xs uppercase text-mute"><tr><th className="p-3">ID</th><th>Título</th><th>Catálogo</th><th>Ativa</th><th /></tr></thead>
+          <thead className="bg-coal text-xs uppercase text-mute"><tr><th className="p-3">ID</th><th>Título</th><th>Catálogo</th><th>BPM</th><th>Fonte</th><th>Ativa</th><th /></tr></thead>
           <tbody>
             {rows.map((s) => (
               <tr key={s.id} className="border-t border-line">
-                <td className="p-3 font-mono text-xs">{s.id}</td><td>{s.title}{s.artist ? ` — ${s.artist}` : ""}</td><td>{s.catalog_type}</td><td>{s.is_active ? "sim" : "não"}</td>
+                <td className="p-3 font-mono text-xs">{s.id}</td><td>{s.title}{s.artist ? ` — ${s.artist}` : ""}</td><td>{s.catalog_type}</td><td>{s.bpm ? `${s.bpm} BPM` : "—"}</td><td>{s.source_url ? "TALENTLESS" : "—"}</td><td>{s.is_active ? "sim" : "não"}</td>
                 <td className="pr-3 text-right">{s.is_active && me.role !== "viewer" && <button className={ghost} onClick={() => deactivate(s.id)}>Desativar</button>}</td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-dim">Catálogo vazio. Adicione músicas no formato do motor de piano original.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={7} className="p-6 text-center text-dim">Catálogo vazio. Adicione músicas no formato do motor de piano original.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -206,6 +206,8 @@ function Songs({ me }: { me: Me }) {
             <option value="official">Oficial (FREE + PREMIUM)</option><option value="community">Comunidade (PREMIUM)</option>
           </select>
           <input className={input} placeholder="Formato do payload" value={f.payload_format} onChange={(e) => setF({ ...f, payload_format: e.target.value })} required />
+          <input className={input} placeholder="BPM (opcional)" type="number" min={20} max={300} value={f.bpm} onChange={(e) => setF({ ...f, bpm: e.target.value })} />
+          <input className={input} placeholder="URL da fonte https:// (opcional)" value={f.source_url} onChange={(e) => setF({ ...f, source_url: e.target.value })} />
           <input className={input} placeholder="URL da capa https:// (opcional)" value={f.cover_url} onChange={(e) => setF({ ...f, cover_url: e.target.value })} />
           <textarea className={`${input} h-32 font-mono text-xs`} placeholder="Payload da música (formato original do piano, armazenado sem alterações)" value={f.song_payload} onChange={(e) => setF({ ...f, song_payload: e.target.value })} required />
           <button className={btn}>Salvar música</button>
