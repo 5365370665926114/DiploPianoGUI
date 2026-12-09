@@ -186,6 +186,7 @@ function Interface:BuildMain(S, buildPages)
 
 	-- top bar ----------------------------------------------------------------
 	local top = U.frame(win, { name = "TopBar", size = UDim2.new(1, 0, 0, 50), color = C.Bg2 })
+	U.new("UIGradient", { Rotation = 0, Color = ColorSequence.new(C.Bg2, C.Surface) }, top)
 	local logo = U.frame(top, { name = "Logo", size = UDim2.new(0, 26, 0, 26), position = UDim2.new(0, 14, 0.5, -13), color = C.Accent, radius = 8 })
 	U.label(logo, "D", { font = F.Bold, textSize = 14, xalign = Enum.TextXAlignment.Center, size = UDim2.new(1, 0, 1, 0) })
 	U.label(top, "DiploPiano", { font = F.Bold, textSize = 15, position = UDim2.new(0, 48, 0, 0), size = UDim2.new(0, 110, 1, 0) })
@@ -239,6 +240,7 @@ function Interface:BuildMain(S, buildPages)
 
 	-- player bar --------------------------------------------------------------------
 	local bar = U.frame(win, { name = "PlayerBar", size = UDim2.new(1, 0, 0, 82), position = UDim2.new(0, 0, 1, -82), color = C.Bg2 })
+	U.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(C.Surface, C.Bg2) }, bar)
 	U.frame(bar, { name = "Line", size = UDim2.new(1, 0, 0, 1), color = C.Border })
 	local cover = U.frame(bar, { name = "Cover", size = UDim2.new(0, 50, 0, 50), position = UDim2.new(0, 16, 0.5, -25), color = C.Elevated, radius = 8, stroke = true })
 	local coverGlyph = U.label(cover, "♪", { textSize = 20, color = C.TextMuted, xalign = Enum.TextXAlignment.Center, size = UDim2.new(1, 0, 1, 0) })
