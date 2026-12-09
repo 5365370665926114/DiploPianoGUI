@@ -90,7 +90,7 @@ export function parseTalentlessSource(source: string, defaultBpm: number) {
       if (name === "keypress" || name === "pressKey" || name === "keysequence16") {
         const keys = args[0];
         const beats = args[1];
-        if (typeof keys !== "string" || !keys.length || keys.length > 32) throw new Error("Teclas da música inválidas.");
+        if (typeof keys !== "string" || !keys.length || keys.length > 32) throw new Error("Teclas da música inválidas: " + JSON.stringify({ name, args, callArguments: call.arguments, base: call.base }));
         if (!(typeof beats === "number" && Number.isFinite(beats) && beats >= 0 && beats <= 64) && beats !== "short") {
           throw new Error("Duração de nota inválida.");
         }
