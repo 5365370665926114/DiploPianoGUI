@@ -158,6 +158,7 @@ function Events() {
 function Songs({ me }: { me: Me }) {
   const [rows, setRows] = useState<SongRow[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
   const [f, setF] = useState({ id: "", title: "", artist: "", category: "", catalog_type: "official", payload_format: "original", cover_url: "", bpm: "", source_url: "", song_payload: "" });
   const load = useCallback(async () => {
     const r = await api<{ items: SongRow[] }>("/api/admin/songs");
@@ -172,6 +173,14 @@ function Songs({ me }: { me: Me }) {
     });
     setMsg(r.ok ? "Música salva." : r.message);
     if (r.ok) { setF({ ...f, id: "", title: "", song_payload: "" }); void load(); }
+  }
+  async function importTalentless() {
+    if (!window.confirm("Importar as 11 músicas públicas do TALENTLESS? Os registros existentes serão atualizados.")) return;
+    setImportBusy(true);
+    const r = await api<{ imported: number; credit: string }>("/api/admin/songs/import-talentless", { method: "POST", body: {} });
+    setImportBusy(false);
+    setMsg(r.ok ? `${r.data.imported} músicas TALENTLESS importadas. Créditos: ${r.data.credit}.` : r.message);
+    if (r.ok) void load();
   }
   async function deactivate(id: string) {
     if (!window.confirm(`Desativar "${id}"? Ela some do catálogo.`)) return;
@@ -198,6 +207,7 @@ function Songs({ me }: { me: Me }) {
       {me.role !== "viewer" && (
         <form onSubmit={save} className="space-y-3 rounded-xl border border-line bg-panel p-5">
           <h2 className="font-semibold">Adicionar / atualizar música</h2>
+          <button type="button" className={`${ghost} w-full`} disabled={importBusy} onClick={() => void importTalentless()}>{importBusy ? "Importando..." : "Importar catálogo TALENTLESS (11 músicas)"}</button>
           <input className={input} placeholder="ID estável (ex.: oficial-001)" value={f.id} onChange={(e) => setF({ ...f, id: e.target.value })} required pattern="[A-Za-z0-9_.:\-]{1,64}" />
           <input className={input} placeholder="Título" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} required />
           <input className={input} placeholder="Artista (opcional)" value={f.artist} onChange={(e) => setF({ ...f, artist: e.target.value })} />
