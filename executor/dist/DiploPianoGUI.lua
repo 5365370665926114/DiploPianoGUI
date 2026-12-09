@@ -2267,7 +2267,7 @@ local function communityPage(page, S)
 	U.label(card, "Exclusiva do plano PREMIUM. Seu plano atual não inclui acesso, e o servidor também bloqueia estas músicas.", { color = C.TextDim, wrap = true, xalign = Enum.TextXAlignment.Center, yalign = Enum.TextYAlignment.Top, position = UDim2.new(0.1, 0, 0, 98), size = UDim2.new(0.8, 0, 0, 44) })
 	U.button(card, { text = "Copiar link do portal", variant = "primary", size = UDim2.new(0, 190, 0, 36), position = UDim2.new(0.5, -95, 0, 160), onClick = function() S.Interface:CopyToClipboard(S.Api:PortalUrl(), "Link do portal") end })
 	local host = U.frame(page, { name = "Community", transparency = 1 })
-	local browser = songBrowser(U, host, S, { title = "Comunidade", subtitle = "Músicas da comunidade e do TALENTLESS — créditos ao criador original.", catalog = "community" })
+	local browser = songBrowser(U, host, S, { title = "Comunidade", subtitle = "Músicas da comunidade e do TALENTLESS — créditos: hellohellohell012321.", catalog = "community" })
 	local function apply()
 		local prem = S.License:IsPremium()
 		locked.Visible, host.Visible = not prem, prem
