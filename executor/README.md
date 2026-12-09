@@ -27,7 +27,7 @@ Sem `DIPLO_API_BASE`, o arquivo mantém `__DIPLO_API_BASE__` e **recusa funciona
 
 ## Contrato do motor de piano (obrigatório para tocar)
 
-O original **não estava no repositório**; a GUI só conversa com ele por esta interface, sem reimplementar notas/teclas:
+O motor incluído reproduz o formato de eventos TALENTLESS. Para outros formatos de música, um motor externo ainda pode ser conectado pela mesma interface:
 
 ```lua
 -- Obrigatório (chamados como engine:Fn(...))
@@ -46,8 +46,8 @@ engine:Cleanup()
 
 Duas formas de conectar:
 
-1. **Sem rebuild:** execute seu piano antes, de modo que ele faça `getgenv().DiploPianoEngine = { LoadSong = ..., Play = ..., Stop = ... }`.
-2. **Embutido:** implemente `OriginalPiano.Create()` em `src/engine/OriginalPiano.lua` retornando o engine e rode `node executor/build.mjs`.
+1. **TALENTLESS:** já funciona com o motor incluído. O portal busca o arquivo oficial, converte apenas comandos permitidos (`keypress`, `rest`, pedal e velocity) em eventos JSON e o executor reproduz esses eventos.
+2. **Outro formato:** execute seu motor antes, definindo `getgenv().DiploPianoEngine = { LoadSong = ..., Play = ..., Stop = ... }`, ou implemente um adaptador próprio em `src/engine/OriginalPiano.lua`.
 
 Fluxo de reprodução: `authorize` (servidor valida plano/catálogo/cota e devolve ticket + payload) → `engine:LoadSong` → `engine:Play` → `start` (ticket de uso único; é aqui que a cota é contada). Se o carregamento falhar, **nada é contado**.
 
@@ -58,3 +58,9 @@ Fluxo de reprodução: `authorize` (servidor valida plano/catálogo/cota e devol
 ## Diagnóstico
 
 `getgenv().DiploPianoOptions = { disable = { "gethui", "CoreGui", "http", "clipboard", "fileio" } }` antes de executar simula executores com menos recursos.
+
+## TALENTLESS
+
+O catálogo TALENTLESS foi integrado com permissão e crédito a **hellohellohell012321**. As faixas mostram BPM e o selo TALENTLESS; clicar no selo copia o link original da música. O servidor busca os arquivos em `https://hellohellohell0.com/talentless-raw/SONGS/{ID}` e converte os comandos para eventos permitidos. O executor não executa scripts Lua baixados da internet.
+
+A lista pública do repositório contém 11 identificadores. A versão completa com 600+ músicas exige o manifesto oficial de títulos e identificadores para evitar links inventados ou quebrados.
