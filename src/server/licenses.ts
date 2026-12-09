@@ -67,6 +67,7 @@ async function purgeExpiredDeliveries(now: Date) {
  */
 export async function issueLicense(input: { userId: number; plan: Plan; idempotencyKey: string; now?: Date }): Promise<IssuedLicense> {
   const now = input.now ?? new Date();
+  if (await isUserBanned(input.userId)) throw new ApiError(403, "USER_BANNED", "Esta conta foi banida do DiploPiano.");
   const proof = await assertIdentityProof(input.userId, input.plan, now);
   const [acc] = await db.select({ id: robloxAccounts.id }).from(robloxAccounts).where(eq(robloxAccounts.robloxUserId, input.userId)).limit(1);
   if (!acc) throw new ApiError(404, "ACCOUNT_NOT_FOUND", "Look up the Roblox account first.");
