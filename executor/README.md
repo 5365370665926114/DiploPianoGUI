@@ -42,7 +42,7 @@ engine:OnNote(cb)          -- cb("C4"); alimenta a visualização de teclado (so
 engine:Cleanup()
 ```
 
-`song.payload` é o texto armazenado no catálogo, **no formato original do seu piano** (o servidor não o interpreta).
+Para músicas TALENTLESS, `song.payload` chega como uma lista JSON de eventos já validada pelo servidor. Outros formatos continuam sendo opacos e dependem do motor externo correspondente.
 
 Duas formas de conectar:
 
