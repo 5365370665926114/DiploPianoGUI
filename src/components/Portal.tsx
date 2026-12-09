@@ -319,12 +319,25 @@ export function Portal() {
         <div className="space-y-4">
           <p className="text-lg font-semibold">Chave confirmada ✓</p>
           <ol className="list-decimal space-y-1 pl-5 text-sm text-dim">
-            <li>Baixe o script abaixo.</li>
-            <li>Execute-o no seu executor Roblox.</li>
-            <li>Cole a chave quando a janela pedir.</li>
+            <li>Copie o comando de carregamento abaixo.</li>
+            <li>Cole e execute no seu executor Roblox.</li>
+            <li>O script será carregado pelo link oficial do DiploPianoGUI.</li>
           </ol>
-          <div className="flex gap-3">
-            <a className={btnPrimary} href="/api/executor/download">Baixar DiploPianoGUI.lua</a>
+          <div className="flex flex-wrap gap-3">
+            <button
+              className={btnPrimary}
+              onClick={async () => {
+                const command = `loadstring(game:HttpGet("${window.location.origin}/api/executor/download"))()`;
+                try {
+                  await navigator.clipboard.writeText(command);
+                  setNotice("Link do script copiado! Cole o comando no executor.");
+                } catch {
+                  setNotice(command);
+                }
+              }}
+            >
+              Copiar link do script
+            </button>
             <button className={btnGhost} onClick={reset}>Voltar</button>
           </div>
         </div>
