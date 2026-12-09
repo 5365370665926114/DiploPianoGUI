@@ -1,6 +1,6 @@
 -- TALENTLESS-compatible piano engine.
 -- The server converts the author's Lua song files into a strict JSON event list;
--- this client never executes downloaded Lua and never uses loadstring.
+-- this client never executes downloaded Lua or other remote code.
 local HttpService = game:GetService("HttpService")
 
 local OriginalPiano = {}
