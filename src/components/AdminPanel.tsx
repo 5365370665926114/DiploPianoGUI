@@ -273,7 +273,7 @@ function Overview() {
 }
 
 interface UserRow {
-  user_id: number; username: string; display_name: string; banned: boolean;
+  user_id: number; username: string; display_name: string; banned: boolean; online: boolean;
   license: { plan: string; status: string; key_prefix: string; expires_at: string | null } | null;
 }
 function Users({ me }: { me: Me }) {
@@ -326,14 +326,14 @@ function Users({ me }: { me: Me }) {
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Contas Roblox</h2><p className="text-xs text-dim">Até 100 contas mais recentes</p></div><input className={input + " max-w-64"} placeholder="Buscar UserId ou username" value={search} onChange={e => setSearch(e.target.value)}/></div>
       <div className="overflow-x-auto rounded-xl border border-line"><table className="w-full text-left text-sm">
-        <thead className="bg-coal text-xs uppercase text-mute"><tr><th className="p-3">Usuário</th><th>UserId</th><th>Licença</th><th>Status</th><th/></tr></thead>
+        <thead className="bg-coal text-xs uppercase text-mute"><tr><th className="p-3">Usuário</th><th>UserId</th><th>Licença</th><th>Presença</th><th>Status</th><th/></tr></thead>
         <tbody>{rows.map(u => <tr key={u.user_id} className="border-t border-line">
           <td className="p-3"><span className="font-medium">{u.display_name}</span><span className="block text-xs text-dim">@{u.username}</span></td>
           <td className="font-mono text-xs">{u.user_id}</td>
           <td className="text-xs">{u.license ? <>{u.license.plan.toUpperCase()} · {u.license.key_prefix}</> : "Sem licença"}</td>
           <td className={u.banned ? "text-brand-hover" : "text-ok"}>{u.banned ? "Banido" : "Ativo"}</td>
           <td className="pr-3 text-right">{me.role !== "viewer" && <button className={ghost} onClick={() => void toggleBan(u)}>{u.banned ? "Desbanir" : "Banir"}</button>}</td>
-        </tr>)}{rows.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-dim">Nenhuma conta encontrada.</td></tr>}</tbody>
+        </tr>)}{rows.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-dim">Nenhuma conta encontrada.</td></tr>}</tbody>
       </table></div>
     </section>
   </div>;
