@@ -24,6 +24,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npx tsx scripts/test-talentless-parser.ts
       - run: npm run build
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/diplopiano_ci
