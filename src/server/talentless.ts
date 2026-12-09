@@ -48,7 +48,7 @@ function evaluate(node: any, variables: Map<string, unknown>): unknown {
   }
 }
 
-function parseActions(source: string, defaultBpm: number) {
+export function parseTalentlessSource(source: string, defaultBpm: number) {
   let bpm = defaultBpm;
   const variables = new Map<string, unknown>([["bpm", bpm]]);
   const actions: TalentlessAction[] = [];
@@ -136,7 +136,7 @@ export async function fetchTalentlessPayload(slug: string, defaultBpm: number) {
     throw new ApiError(502, "SOURCE_INVALID", "O arquivo TALENTLESS está vazio ou excede o limite permitido.");
   }
   try {
-    const parsed = parseActions(source, defaultBpm);
+    const parsed = parseTalentlessSource(source, defaultBpm);
     return {
       payload: JSON.stringify({ version: 1, bpm: parsed.bpm, actions: parsed.actions }),
       bpm: parsed.bpm,
