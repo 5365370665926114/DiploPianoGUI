@@ -1,7 +1,7 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { licenses, robloxAccounts } from "@/db/schema";
+import { licenses, licenseSessions, robloxAccounts } from "@/db/schema";
 import { requireAdmin } from "@/server/admin";
 import { readJson, readQuery, route } from "@/server/http";
 import { isUserBanned, logEvent, revokeLicense } from "@/server/licenses";
@@ -26,11 +26,20 @@ export const GET = route(async (c) => {
       last_verified_at: licenses.lastVerifiedAt, created_at: licenses.createdAt,
     }).from(licenses).where(eq(licenses.robloxUserId, account.robloxUserId))
       .orderBy(desc(licenses.createdAt)).limit(1);
+    const now = new Date();
+    const [session] = await db.select({ id: licenseSessions.id }).from(licenseSessions)
+      .innerJoin(licenses, eq(licenses.id, licenseSessions.licenseId))
+      .where(and(
+        eq(licenses.robloxUserId, account.robloxUserId), eq(licenses.status, "active"),
+        isNull(licenseSessions.revokedAt), gt(licenseSessions.expiresAt, now),
+        gt(licenseSessions.lastSeenAt, new Date(now.getTime() - 2 * 60 * 1000)),
+        or(isNull(licenses.expiresAt), gt(licenses.expiresAt, now)),
+      )).limit(1);
     return {
       user_id: account.robloxUserId, username: account.username,
       display_name: account.displayName, avatar_url: account.avatarUrl,
       created_at: account.createdAt, banned: await isUserBanned(account.robloxUserId),
-      license: license ?? null,
+      online: Boolean(session), license: license ?? null,
     };
   }));
   const needle = q.search?.toLowerCase();
