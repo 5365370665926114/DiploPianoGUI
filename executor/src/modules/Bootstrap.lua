@@ -142,7 +142,12 @@ function Bootstrap.Run()
 		showGate(msg)
 	end)
 
-	showGate(nil)
+	local autoOk, autoMessage = license:TryAutoLogin()
+	if autoOk then
+		enter()
+	else
+		showGate(autoMessage)
+	end
 	return handle
 end
 
