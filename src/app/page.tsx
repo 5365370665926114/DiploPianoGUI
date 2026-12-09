@@ -75,7 +75,7 @@ export default function HomePage() {
               <div className="space-y-2 text-[10px] sm:text-xs">
                 {[
                   ["⌂","Início"],["♫","Biblioteca"],["◷","Histórico"],["♡","Favoritos"],["▦","Comunidade"]
-                ].map(([icon,label],i)=><div key={label} className={`flex items-center gap-3 rounded-lg px-2 py-2.5 ${i===1?"bg-brand/15 text-brand":"text-white/45"}"><span className="w-4 text-center text-sm">{icon}</span><span className="hidden sm:inline">{label}</span>{i===1&&<span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-brand sm:block" />}</div>)}
+                ].map(([icon,label],i)=><div key={label} className={i === 1 ? "flex items-center gap-3 rounded-lg bg-brand/15 px-2 py-2.5 text-brand" : "flex items-center gap-3 rounded-lg px-2 py-2.5 text-white/45"}><span className="w-4 text-center text-sm">{icon}</span><span className="hidden sm:inline">{label}</span>{i === 1 && <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-brand sm:block" />}</div>)}
               </div>
               <div className="mt-8 hidden rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 sm:block"><p className="text-[9px] uppercase tracking-widest text-white/30">Sua conta</p><p className="mt-2 text-xs font-medium">Plano FREE</p><div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-2/3 rounded-full bg-brand" /></div><p className="mt-1 text-[9px] text-white/35">Sessões disponíveis</p></div>
             </aside>
@@ -87,11 +87,11 @@ export default function HomePage() {
               <div className="mt-5 flex gap-2 border-b border-white/[0.07] pb-3 text-[10px] sm:text-xs"><span className="rounded-md bg-white/10 px-3 py-1.5 text-white">Todas</span><span className="px-2 py-1.5 text-white/35">Clássicas</span><span className="px-2 py-1.5 text-white/35">Anime</span><span className="px-2 py-1.5 text-white/35">Games</span></div>
               <div className="mt-4 space-y-2">
                 {[
-                  ["01","MOONLIGHT SONATA","Ludwig van Beethoven","BPM 60","#6d526f"],
-                  ["02","MERRY-GO-ROUND","Joe Hisaishi","BPM —","#725b43"],
-                  ["03","RIVER FLOWS IN YOU","Yiruma","BPM —","#315c66"]
-                ].map(([n,title,artist,meta,tone],i)=><div key={title} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.015] px-2.5 py-2.5 transition duration-300 hover:translate-x-1 hover:border-brand/40 sm:px-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[10px] font-bold text-white/80 sm:h-11 sm:w-11" style={{background:`linear-gradient(145deg,${tone.trim()},#15151c)`}}>{n}</div>
+                  ["01","MOONLIGHT SONATA","Ludwig van Beethoven","BPM 60"],
+                  ["02","MERRY-GO-ROUND","Joe Hisaishi","BPM —"],
+                  ["03","RIVER FLOWS IN YOU","Yiruma","BPM —"]
+                ].map(([n,title,artist,meta])=><div key={title} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.015] px-2.5 py-2.5 transition duration-300 hover:translate-x-1 hover:border-brand/40 sm:px-3">
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#62506f] to-[#15151c] text-[10px] font-bold text-white/80 sm:h-11 sm:w-11">{n}</div>
                   <div className="min-w-0 flex-1"><p className="truncate text-[10px] font-semibold tracking-wide sm:text-xs">{title}</p><p className="mt-1 truncate text-[9px] text-white/35 sm:text-[10px]">{artist}</p></div>
                   <span className="hidden text-[9px] text-white/30 sm:block">{meta}</span><span className="grid h-7 w-7 place-items-center rounded-full bg-brand text-[10px] text-white transition hover:scale-110">▶</span>
                 </div>)}
