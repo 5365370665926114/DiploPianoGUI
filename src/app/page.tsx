@@ -90,7 +90,7 @@ export default function HomePage() {
                   ["01","MOONLIGHT SONATA","Ludwig van Beethoven","BPM 60","#6d526f"],
                   ["02","MERRY-GO-ROUND","Joe Hisaishi","BPM —","#725b43"],
                   ["03","RIVER FLOWS IN YOU","Yiruma","BPM —","#315c66"]
-                ].map(([n,title,artist,meta,tone],i)=><div key={title} className={`flex items-center gap-3 rounded-xl border px-2.5 py-2.5 transition duration-300 hover:translate-x-1 hover:border-brand/40 sm:px-3 ${i===0?"border-brand/25 bg-brand/[0.06]":"border-white/[0.06] bg-white/[0.015]"}`}>
+                ].map(([n,title,artist,meta,tone],i)=><div key={title} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.015] px-2.5 py-2.5 transition duration-300 hover:translate-x-1 hover:border-brand/40 sm:px-3">
                   <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[10px] font-bold text-white/80 sm:h-11 sm:w-11" style={{background:`linear-gradient(145deg,${tone.trim()},#15151c)`}}>{n}</div>
                   <div className="min-w-0 flex-1"><p className="truncate text-[10px] font-semibold tracking-wide sm:text-xs">{title}</p><p className="mt-1 truncate text-[9px] text-white/35 sm:text-[10px]">{artist}</p></div>
                   <span className="hidden text-[9px] text-white/30 sm:block">{meta}</span><span className="grid h-7 w-7 place-items-center rounded-full bg-brand text-[10px] text-white transition hover:scale-110">▶</span>
