@@ -1,4 +1,4 @@
--- License validation and session lifecycle. The key lives ONLY in memory for this session.
+-- License validation and session lifecycle. When FileIO exists, the last key is saved locally for auto-login.
 -- The UserId sent to the server is a *declared* value (consistency check), not proof of identity.
 local Players = game:GetService("Players")
 local ApiClient = require("ApiClient")
@@ -45,6 +45,7 @@ end
 function LicenseManager:_clearSavedKey()
 	local io = self.caps and self.caps.FileIO
 	if io then pcall(function()
+		io.write("DiploPianoGUI_license.key", "")
 		if type(delfile) == "function" and isfile("DiploPianoGUI_license.key") then delfile("DiploPianoGUI_license.key") end
 	end) end
 end
