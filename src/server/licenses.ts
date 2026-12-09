@@ -289,8 +289,8 @@ export async function validateLicense(input: { key: string; declaredUserId: numb
     await logEvent("license.invalid_key", { userId: input.declaredUserId });
     throw invalid;
   }
-  if (lic.status !== "active") throw new ApiError(403, "LICENSE_REVOKED", "This license was revoked or replaced by a newer key.");
   if (await isUserBanned(lic.robloxUserId)) throw new ApiError(403, "USER_BANNED", "Esta conta foi banida do DiploPiano.");
+  if (lic.status !== "active") throw new ApiError(403, "LICENSE_REVOKED", "This license was revoked or replaced by a newer key.");
   if (lic.expiresAt && lic.expiresAt <= now) throw new ApiError(403, "LICENSE_EXPIRED", "This license has expired. Request a new key in the portal.");
   // Consistency check only: the executor cannot prove LocalPlayer identity (see docs/THREAT_MODEL.md).
   if (lic.robloxUserId !== input.declaredUserId) {
