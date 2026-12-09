@@ -21,6 +21,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/diplopiano_ci
       - run: node executor/build.mjs
       - name: Ensure committed executor bundle is current
         run: git diff --exit-code -- executor/dist/DiploPianoGUI.lua
