@@ -19,6 +19,7 @@ function Navigation:Register(def)
 	U.corner(btn, 8)
 	local chip = U.frame(btn, { name = "Chip", size = UDim2.new(0, 24, 0, 24), position = UDim2.new(0, 8, 0.5, -12), color = C.Elevated, radius = 7 })
 	local glyph = U.label(chip, def.glyph, { textSize = 12, font = F.Bold, color = C.TextDim, xalign = Enum.TextXAlignment.Center, size = UDim2.new(1, 0, 1, 0) })
+	local activeRail = U.frame(btn, { name = "ActiveRail", size = UDim2.new(0, 3, 0, 18), position = UDim2.new(0, 0, 0.5, -9), color = C.Accent, radius = 2, transparency = 1 })
 	local text = U.label(btn, def.label, { color = C.TextDim, font = F.Medium, position = UDim2.new(0, 42, 0, 0), size = UDim2.new(1, -48, 1, 0) })
 	local badge
 	if def.badge then
@@ -33,7 +34,7 @@ function Navigation:Register(def)
 		if self.current ~= def.id then U.tween(btn, { BackgroundTransparency = 1 }) end
 	end)
 	btn.Activated:Connect(function() self:Go(def.id) end)
-	self.items[def.id] = { btn = btn, chip = chip, glyph = glyph, text = text }
+	self.items[def.id] = { btn = btn, chip = chip, glyph = glyph, text = text, rail = activeRail }
 end
 
 function Navigation:_paint(id, active)
@@ -43,6 +44,7 @@ function Navigation:_paint(id, active)
 	U.tween(it.chip, { BackgroundColor3 = active and C.Accent or C.Elevated })
 	U.tween(it.glyph, { TextColor3 = active and C.Text or C.TextDim })
 	U.tween(it.text, { TextColor3 = active and C.Text or C.TextDim })
+	U.tween(it.rail, { BackgroundTransparency = active and 0 or 1, Size = active and UDim2.new(0, 3, 0, 24) or UDim2.new(0, 3, 0, 18) })
 end
 
 function Navigation:Go(id)
