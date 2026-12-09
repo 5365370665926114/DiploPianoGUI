@@ -7,6 +7,7 @@ import { hmacHex } from "./crypto";
 import { ApiError } from "./http";
 import { type AuthContext } from "./licenses";
 import { getPlanLimits, usageDate } from "./plans";
+import { fetchTalentlessPayload } from "./talentless";
 
 export const songIdSchema = z.string().regex(/^[A-Za-z0-9_.:-]{1,64}$/, "Invalid song id");
 
@@ -38,6 +39,9 @@ export interface SongSummary {
   category: string | null;
   catalog: string;
   cover_url: string | null;
+  bpm: number | null;
+  source_url: string | null;
+  source: string | null;
   favorite: boolean;
 }
 
@@ -67,6 +71,8 @@ export async function listCatalog(ctx: AuthContext, query: CatalogQuery) {
       category: songs.category,
       catalog: songs.catalogType,
       cover_url: songs.coverUrl,
+      bpm: songs.bpm,
+      source_url: songs.sourceUrl,
       fav: sql<boolean>`EXISTS (SELECT 1 FROM diplo_favorites f WHERE f.song_id = diplo_songs.id AND f.roblox_user_id = ${ctx.userId})`,
     })
     .from(songs)
@@ -81,7 +87,7 @@ export async function listCatalog(ctx: AuthContext, query: CatalogQuery) {
     .where(and(eq(songs.isActive, true), inArray(songs.catalogType, allowed)))
     .orderBy(asc(songs.category));
 
-  const items: SongSummary[] = rows.map((r) => ({ id: r.id, title: r.title, artist: r.artist, category: r.category, catalog: r.catalog, cover_url: r.cover_url, favorite: Boolean(r.fav) }));
+  const items: SongSummary[] = rows.map((r) => ({ id: r.id, title: r.title, artist: r.artist, category: r.category, catalog: r.catalog, cover_url: r.cover_url, bpm: r.bpm, source_url: r.source_url, source: r.source_url?.includes("hellohellohell0.com/talentless-raw/") ? "TALENTLESS" : null, favorite: Boolean(r.fav) }));
   return {
     items,
     page: query.page,
@@ -114,6 +120,18 @@ export async function authorizePlay(ctx: AuthContext, songId: string, now = new 
       throw new ApiError(429, "DAILY_LIMIT_REACHED", `Daily limit of ${limits.dailyPlayLimit} plays reached. It resets at midnight (Sao Paulo time).`);
     }
   }
+  let payload = song.songPayload;
+  let payloadFormat = song.payloadFormat;
+  let bpm = song.bpm;
+  let sourceUrl = song.sourceUrl;
+  if (song.payloadFormat === "talentless_remote_v1") {
+    const loaded = await fetchTalentlessPayload(song.songPayload, song.bpm ?? 100);
+    payload = loaded.payload;
+    payloadFormat = loaded.payload_format;
+    bpm = loaded.bpm;
+    sourceUrl = loaded.source_url;
+  }
+
   // housekeeping: drop stale, never-started tickets
   await db.delete(playTickets).where(and(eq(playTickets.status, "issued"), lt(playTickets.expiresAt, new Date(now.getTime() - 3600_000))));
   const expiresAt = new Date(now.getTime() + TIMINGS.playTicketTtlSeconds * 1000);
@@ -130,8 +148,10 @@ export async function authorizePlay(ctx: AuthContext, songId: string, now = new 
       artist: song.artist,
       category: song.category,
       cover_url: song.coverUrl,
-      payload_format: song.payloadFormat,
-      payload: song.songPayload,
+      payload_format: payloadFormat,
+      payload,
+      bpm,
+      source_url: sourceUrl,
     },
   };
 }
