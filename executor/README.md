@@ -63,4 +63,4 @@ Fluxo de reprodução: `authorize` (servidor valida plano/catálogo/cota e devol
 
 O catálogo TALENTLESS foi integrado com permissão e crédito a **hellohellohell012321**. As faixas mostram BPM e o selo TALENTLESS; clicar no selo copia o link original da música. O servidor busca os arquivos em `https://hellohellohell0.com/talentless-raw/SONGS/{ID}` e converte os comandos para eventos permitidos. O executor não executa scripts Lua baixados da internet.
 
-A lista pública do repositório contém 11 identificadores. A versão completa com 600+ músicas exige o manifesto oficial de títulos e identificadores para evitar links inventados ou quebrados.
+A lista pública do repositório contém 11 identificadores. A versão completa com 700+ músicas exige o manifesto oficial de títulos e identificadores para evitar links inventados ou quebrados.
