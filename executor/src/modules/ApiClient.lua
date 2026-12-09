@@ -147,6 +147,9 @@ end
 function ApiClient:Validate(key, userId)
 	return self:Call("POST", "/api/license/validate", nil, { license_key = key, user_id = userId }, false)
 end
+function ApiClient:Ping()
+	return self:Call("GET", "/api/license/ping", nil, nil, true)
+end
 function ApiClient:Catalog(params)
 	return self:Call("GET", "/api/music/catalog", params, nil, true)
 end
