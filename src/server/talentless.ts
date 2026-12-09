@@ -118,8 +118,8 @@ export function parseTalentlessSource(source: string, defaultBpm: number) {
       const call = statement.expression;
       if (call.base?.type !== "Identifier") throw new Error("Chamada Lua não permitida.");
       const name = call.base.name as string;
-      const args = (call.arguments ?? []).map((arg: any) => evaluate(arg, variables));
       if (name === "print" || name === "warn") continue;
+      const args = (call.arguments ?? []).map((arg: any) => evaluate(arg, variables));
       if (name === "keypress" || name === "pressKey" || name === "keysequence16") {
         const keys = args[0];
         const beats = args[1];
