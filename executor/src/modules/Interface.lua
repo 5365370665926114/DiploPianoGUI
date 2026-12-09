@@ -185,7 +185,7 @@ function Interface:BuildMain(S, buildPages)
 	TweenService:Create(scale, TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 
 	-- top bar ----------------------------------------------------------------
-	local top = U.frame(win, { name = "TopBar", size = UDim2.new(1, 0, 0, 44), color = C.Bg2 })
+	local top = U.frame(win, { name = "TopBar", size = UDim2.new(1, 0, 0, 50), color = C.Bg2 })
 	local logo = U.frame(top, { name = "Logo", size = UDim2.new(0, 26, 0, 26), position = UDim2.new(0, 14, 0.5, -13), color = C.Accent, radius = 8 })
 	U.label(logo, "D", { font = F.Bold, textSize = 14, xalign = Enum.TextXAlignment.Center, size = UDim2.new(1, 0, 1, 0) })
 	U.label(top, "DiploPiano", { font = F.Bold, textSize = 15, position = UDim2.new(0, 48, 0, 0), size = UDim2.new(0, 110, 1, 0) })
@@ -225,24 +225,25 @@ function Interface:BuildMain(S, buildPages)
 	end)
 
 	-- body: sidebar + pages -------------------------------------------------------
-	local body = U.frame(win, { name = "Body", size = UDim2.new(1, 0, 1, -44 - 76), position = UDim2.new(0, 0, 0, 44), transparency = 1 })
-	local sidebar = U.frame(body, { name = "Sidebar", size = UDim2.new(0, 176, 1, 0), color = C.Bg2 })
+	local body = U.frame(win, { name = "Body", size = UDim2.new(1, 0, 1, -50 - 82), position = UDim2.new(0, 0, 0, 50), transparency = 1 })
+	local sidebar = U.frame(body, { name = "Sidebar", size = UDim2.new(0, 190, 1, 0), color = C.Bg2 })
 	U.pad(sidebar, 10, 12, 10, 10)
 	U.list(sidebar, Enum.FillDirection.Vertical, 5)
 	U.label(sidebar, "DIPLO  /  STUDIO", { font = F.Bold, textSize = 10, color = C.TextMuted, size = UDim2.new(1, 0, 0, 15), order = -3 })
-	U.label(sidebar, "MUSIC HUB", { font = F.Bold, textSize = 16, color = C.Text, size = UDim2.new(1, 0, 0, 24), order = -2 })
+	U.label(sidebar, "MUSIC HUB", { font = F.Bold, textSize = 17, color = C.Text, size = UDim2.new(1, 0, 0, 26), order = -2 })
+	U.label(sidebar, "NAVEGAÇÃO", { font = F.Medium, textSize = 9, color = C.TextMuted, size = UDim2.new(1, 0, 0, 14), order = 0 })
 	U.frame(sidebar, { name = "SidebarAccent", size = UDim2.new(0, 42, 0, 2), color = C.Accent, radius = 1, order = -1 })
-	U.frame(body, { name = "SideLine", size = UDim2.new(0, 1, 1, 0), position = UDim2.new(0, 176, 0, 0), color = C.Border })
-	local host = U.frame(body, { name = "Pages", size = UDim2.new(1, -177, 1, 0), position = UDim2.new(0, 177, 0, 0), transparency = 1, clip = true })
+	U.frame(body, { name = "SideLine", size = UDim2.new(0, 1, 1, 0), position = UDim2.new(0, 190, 0, 0), color = C.Border })
+	local host = U.frame(body, { name = "Pages", size = UDim2.new(1, -191, 1, 0), position = UDim2.new(0, 191, 0, 0), transparency = 1, clip = true })
 	self.Nav = Navigation.new(U, sidebar, host)
 
 	-- player bar --------------------------------------------------------------------
-	local bar = U.frame(win, { name = "PlayerBar", size = UDim2.new(1, 0, 0, 76), position = UDim2.new(0, 0, 1, -76), color = C.Bg2 })
+	local bar = U.frame(win, { name = "PlayerBar", size = UDim2.new(1, 0, 0, 82), position = UDim2.new(0, 0, 1, -82), color = C.Bg2 })
 	U.frame(bar, { name = "Line", size = UDim2.new(1, 0, 0, 1), color = C.Border })
-	local cover = U.frame(bar, { name = "Cover", size = UDim2.new(0, 48, 0, 48), position = UDim2.new(0, 16, 0.5, -24), color = C.Elevated, radius = 8, stroke = true })
+	local cover = U.frame(bar, { name = "Cover", size = UDim2.new(0, 50, 0, 50), position = UDim2.new(0, 16, 0.5, -25), color = C.Elevated, radius = 8, stroke = true })
 	local coverGlyph = U.label(cover, "♪", { textSize = 20, color = C.TextMuted, xalign = Enum.TextXAlignment.Center, size = UDim2.new(1, 0, 1, 0) })
-	local title = U.label(bar, "Nada tocando", { font = F.Bold, textSize = 14, truncate = true, position = UDim2.new(0, 76, 0, 18), size = UDim2.new(0, 230, 0, 18) })
-	local artist = U.label(bar, "Escolha uma música na biblioteca", { color = C.TextDim, textSize = Theme.Text.Small + 1, truncate = true, position = UDim2.new(0, 76, 0, 38), size = UDim2.new(0, 230, 0, 16) })
+	local title = U.label(bar, "Nada tocando", { font = F.Bold, textSize = 14, truncate = true, position = UDim2.new(0, 78, 0, 19), size = UDim2.new(0, 230, 0, 18) })
+	local artist = U.label(bar, "Escolha uma música na biblioteca", { color = C.TextDim, textSize = Theme.Text.Small + 1, truncate = true, position = UDim2.new(0, 78, 0, 40), size = UDim2.new(0, 230, 0, 16) })
 
 	local controls = U.frame(bar, { name = "Controls", size = UDim2.new(0, 220, 0, 38), position = UDim2.new(0.5, 0, 0, 10), anchor = Vector2.new(0.5, 0), transparency = 1 })
 	U.list(controls, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
@@ -252,10 +253,10 @@ function Interface:BuildMain(S, buildPages)
 	local stop = U.button(controls, { text = "■", variant = "ghost", size = UDim2.new(0, 38, 0, 34), order = 3, onClick = function() P:Stop() end })
 	local nxt = U.button(controls, { text = "▶|", variant = "ghost", size = UDim2.new(0, 38, 0, 34), order = 4, onClick = function() P:Next() end })
 	local stateLabel = U.label(bar, "Parado", { color = C.TextMuted, textSize = Theme.Text.Small, xalign = Enum.TextXAlignment.Center, position = UDim2.new(0.5, -110, 0, 52), size = UDim2.new(0, 220, 0, 14) })
-	local progress = U.progress(bar, { size = UDim2.new(0, 260, 0, 4), position = UDim2.new(0.5, -130, 0, 56) })
+	local progress = U.progress(bar, { size = UDim2.new(0, 260, 0, 4), position = UDim2.new(0.5, -130, 0, 62) })
 	progress.Track.Visible = false
 
-	U.button(bar, { text = "Abrir player", variant = "ghost", size = UDim2.new(0, 104, 0, 32), position = UDim2.new(1, -16, 0.5, -16), anchor = Vector2.new(1, 0), onClick = function() self.Nav:Go("player") end })
+	U.button(bar, { text = "Abrir player", variant = "ghost", size = UDim2.new(0, 104, 0, 34), position = UDim2.new(1, -16, 0.5, -17), anchor = Vector2.new(1, 0), onClick = function() self.Nav:Go("player") end })
 
 	local function refreshBar()
 		local st = P.State
