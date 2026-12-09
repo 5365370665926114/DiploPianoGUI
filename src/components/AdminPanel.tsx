@@ -15,7 +15,7 @@ const ghost = "rounded-lg border border-line bg-raised px-4 py-2 text-sm font-se
 
 export function AdminPanel() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
-  const [tab, setTab] = useState<"licenses" | "events" | "songs" | "settings">("licenses");
+  const [tab, setTab] = useState<"overview" | "licenses" | "users" | "events" | "songs" | "settings">("overview");
 
   const loadMe = useCallback(async () => {
     const r = await api<Me>("/api/admin/session");
@@ -38,15 +38,15 @@ export function AdminPanel() {
         <button className={ghost} onClick={async () => { await api("/api/admin/logout", { method: "POST", body: {} }); setMe(null); }}>Sair</button>
       </div>
       <div role="tablist" className="admin-tabs mt-7 flex gap-2 overflow-x-auto">
-        {(["licenses", "events", "songs", "settings"] as const).map((t) => (
+        {(["overview", "licenses", "users", "events", "songs", "settings"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
             className={`admin-tab px-4 py-3 text-sm ${tab === t ? "is-active" : "text-dim hover:text-fg"}`}>
-            {{ licenses: "Licenças", events: "Eventos", songs: "Músicas", settings: "Planos" }[t]}
+            {{ overview: "Visão geral", licenses: "Licenças", users: "Usuários", events: "Eventos", songs: "Músicas", settings: "Planos" }[t]}
           </button>
         ))}
       </div>
       <div className="admin-content mt-6">
-        {tab === "licenses" && <Licenses me={me} />}
+        {tab === "overview" && <Overview />}\n        {tab === "licenses" && <Licenses me={me} />}\n        {tab === "users" && <Users me={me} />}
         {tab === "events" && <Events />}
         {tab === "songs" && <Songs me={me} />}
         {tab === "settings" && <Settings me={me} />}
@@ -242,4 +242,99 @@ function Settings({ me }: { me: Me }) {
       {msg && <p role="status" className="text-sm text-dim md:col-span-2">{msg}</p>}
     </div>
   );
+}
+
+
+interface OverviewData {
+  total_users: number; active_licenses: number; premium_licenses: number;
+  free_licenses: number; online_now: number; plays_today: number;
+}
+function Overview() {
+  const [data, setData] = useState<OverviewData | null>(null);
+  const [error, setError] = useState("");
+  const load = useCallback(async () => {
+    const r = await api<OverviewData>("/api/admin/overview");
+    if (r.ok) { setData(r.data); setError(""); } else setError(r.message);
+  }, []);
+  useEffect(() => { void load(); const id = window.setInterval(() => void load(), 15000); return () => window.clearInterval(id); }, [load]);
+  if (!data) return <p className="text-dim">{error || "Carregando estatísticas..."}</p>;
+  const cards = [
+    ["Usuários cadastrados", data.total_users], ["Online agora", data.online_now],
+    ["Licenças ativas", data.active_licenses], ["Premium", data.premium_licenses],
+    ["Free", data.free_licenses], ["Músicas tocadas hoje", data.plays_today],
+  ];
+  return <section>
+    <div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-semibold">Visão geral</h2><p className="text-xs text-dim">Atualização automática a cada 15 segundos</p></div><button className={ghost} onClick={() => void load()}>Atualizar</button></div>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {cards.map(([label, value]) => <article key={String(label)} className="rounded-xl border border-line bg-panel p-5"><p className="text-xs uppercase tracking-wider text-mute">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{Number(value).toLocaleString("pt-BR")}</p></article>)}
+    </div>
+    {error && <p className="mt-3 text-sm text-dim">{error}</p>}
+  </section>;
+}
+
+interface UserRow {
+  user_id: number; username: string; display_name: string; banned: boolean;
+  license: { plan: string; status: string; key_prefix: string; expires_at: string | null } | null;
+}
+function Users({ me }: { me: Me }) {
+  const [rows, setRows] = useState<UserRow[]>([]);
+  const [search, setSearch] = useState("");
+  const [userId, setUserId] = useState("");
+  const [plan, setPlan] = useState<"free" | "premium">("premium");
+  const [key, setKey] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const q = new URLSearchParams();
+    if (/^\d+$/.test(search)) q.set("user_id", search);
+    else if (search) q.set("search", search);
+    const r = await api<{ items: UserRow[] }>(`/api/admin/users?${q}`);
+    if (r.ok) setRows(r.data.items); else setMessage(r.message);
+  }, [search]);
+  useEffect(() => { void load(); }, [load]);
+  async function issue() {
+    if (!/^\d+$/.test(userId)) return setMessage("Informe um Roblox UserId válido.");
+    setBusy(true); setKey("");
+    const r = await api<{ key: string; plan: string; expires_at: string | null }>("/api/admin/keys", { body: { user_id: Number(userId), plan } });
+    setBusy(false);
+    if (!r.ok) return setMessage(r.message);
+    setKey(r.data.key);
+    setMessage(`Key ${r.data.plan.toUpperCase()} gerada. Copie agora; ela só é exibida nesta resposta.`);
+    void load();
+  }
+  async function toggleBan(u: UserRow) {
+    const action = u.banned ? "unban" : "ban";
+    const reason = window.prompt(u.banned ? "Motivo do desbanimento:" : "Motivo do banimento:");
+    if (reason === null) return;
+    if (!window.confirm(u.banned ? "Desbanir esta conta? Será necessário emitir uma nova key." : "Banir esta conta e encerrar suas licenças/sessões?")) return;
+    const r = await api("/api/admin/users", { body: { action, user_id: u.user_id, reason: reason || (u.banned ? "Revisão administrativa" : "Sem motivo informado") } });
+    setMessage(r.ok ? (u.banned ? "Usuário desbanido. Gere uma nova key para restaurar o acesso." : "Usuário banido e sessões revogadas.") : r.message);
+    void load();
+  }
+  return <div className="space-y-6">
+    <section className="rounded-xl border border-line bg-panel p-5">
+      <h2 className="mb-3 font-semibold">Gerar licença manualmente</h2>
+      <p className="mb-3 text-xs text-dim">A conta precisa já estar cadastrada/verificada no portal. Premium é permanente e não exige Game Pass nesta emissão administrativa.</p>
+      <div className="flex flex-wrap gap-2">
+        <input className={input + " max-w-56"} placeholder="Roblox UserId" inputMode="numeric" value={userId} onChange={e => setUserId(e.target.value.replace(/\D/g, ""))}/>
+        <select className={input + " max-w-36"} value={plan} onChange={e => setPlan(e.target.value as "free" | "premium")}><option value="premium">Premium</option><option value="free">Free</option></select>
+        <button className={btn} disabled={busy || me.role === "viewer"} onClick={() => void issue()}>{busy ? "Gerando..." : "Gerar key"}</button>
+      </div>
+      {key && <div className="mt-4 rounded-lg border border-brand/40 bg-coal p-3"><p className="mb-2 text-xs text-mute">KEY GERADA — COPIE E GUARDE</p><code className="block break-all text-sm text-white">{key}</code><button className={ghost + " mt-3"} onClick={() => { void navigator.clipboard.writeText(key); setMessage("Key copiada."); }}>Copiar key</button></div>}
+      {message && <p role="status" className="mt-3 text-sm text-dim">{message}</p>}
+    </section>
+    <section>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Contas Roblox</h2><p className="text-xs text-dim">Até 100 contas mais recentes</p></div><input className={input + " max-w-64"} placeholder="Buscar UserId ou username" value={search} onChange={e => setSearch(e.target.value)}/></div>
+      <div className="overflow-x-auto rounded-xl border border-line"><table className="w-full text-left text-sm">
+        <thead className="bg-coal text-xs uppercase text-mute"><tr><th className="p-3">Usuário</th><th>UserId</th><th>Licença</th><th>Status</th><th/></tr></thead>
+        <tbody>{rows.map(u => <tr key={u.user_id} className="border-t border-line">
+          <td className="p-3"><span className="font-medium">{u.display_name}</span><span className="block text-xs text-dim">@{u.username}</span></td>
+          <td className="font-mono text-xs">{u.user_id}</td>
+          <td className="text-xs">{u.license ? <>{u.license.plan.toUpperCase()} · {u.license.key_prefix}</> : "Sem licença"}</td>
+          <td className={u.banned ? "text-brand-hover" : "text-ok"}>{u.banned ? "Banido" : "Ativo"}</td>
+          <td className="pr-3 text-right">{me.role !== "viewer" && <button className={ghost} onClick={() => void toggleBan(u)}>{u.banned ? "Desbanir" : "Banir"}</button>}</td>
+        </tr>)}{rows.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-dim">Nenhuma conta encontrada.</td></tr>}</tbody>
+      </table></div>
+    </section>
+  </div>;
 }
