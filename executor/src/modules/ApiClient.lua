@@ -12,6 +12,7 @@ local MESSAGES = {
 	LICENSE_REVOKED = "Licença revogada ou substituída por uma chave mais nova.",
 	LICENSE_EXPIRED = "Licença expirada. Gere uma nova chave no portal.",
 	USER_MISMATCH = "Esta chave pertence a outra conta Roblox.",
+	USER_BANNED = "Esta conta foi banida do DiploPiano. Entre em contato com o suporte.",
 	RATE_LIMITED = "Muitas tentativas. Aguarde um instante e tente de novo.",
 	PLAN_REQUIRED = "Este recurso é exclusivo do plano PREMIUM.",
 	DAILY_LIMIT_REACHED = "Limite diário de músicas atingido. Reinicia à meia-noite (Brasília).",
