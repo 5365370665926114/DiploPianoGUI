@@ -80,4 +80,24 @@ a { transition: color .2s ease, border-color .2s ease, background .2s ease, tran
 @keyframes pulse-dot { 50% { opacity:.45; box-shadow:0 0 4px #e53950; } }
 @keyframes float-note { 0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(8deg)} }
 @media (max-width: 700px) { .preview-body { grid-template-columns:54px minmax(0,1fr); min-height:330px; }.preview-sidebar { padding:14px 6px; }.preview-sidebar>div:first-child { justify-content:center; }.preview-sidebar>div:first-child>span:last-child,.preview-nav:not(.active) { font-size:0; }.preview-nav { justify-content:center; gap:0; padding:10px 0; }.preview-nav span { font-size:15px; }.preview-sidebar .mt-auto { display:none; }.preview-content { padding:14px 10px; }.preview-cover { width:34px; height:34px; }.preview-song { gap:8px; padding:7px; }.preview-player { gap:8px; padding:9px; }.hero-visual .preview-shell { transform:none; }.hero-orbit,.hero-note { display:none; } }
+
+.portal-card { border:1px solid rgba(255,255,255,.09); border-radius:18px; background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015)); padding:clamp(20px,4vw,32px); box-shadow:0 24px 80px rgba(0,0,0,.22); }
+.portal-progress { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:28px; }
+.portal-progress-step { display:flex; min-width:0; align-items:center; gap:8px; border-bottom:2px solid rgba(255,255,255,.08); padding:0 0 10px; color:rgba(255,255,255,.28); }
+.portal-progress-step span { display:grid; width:24px; height:24px; flex:none; place-items:center; border:1px solid rgba(255,255,255,.12); border-radius:50%; font-family:var(--font-mono); font-size:9px; }
+.portal-progress-step small { overflow:hidden; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.portal-progress-step.is-active { border-color:#e53950; color:#ff8292; }.portal-progress-step.is-active span { border-color:rgba(229,57,80,.5); background:rgba(229,57,80,.13); color:#ff8292; }
+.portal-card input,.portal-card textarea { border-radius:9px; border-color:rgba(255,255,255,.12); background:#0c0e13; }.portal-card input:focus,.portal-card textarea:focus { border-color:#e53950; box-shadow:0 0 0 3px rgba(229,57,80,.1); }
+.portal-card button,.portal-card a { transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease; }.portal-card button:not(:disabled):hover,.portal-card a:hover { transform:translateY(-1px); }
+.admin-shell { min-height:calc(100vh - 80px); border:1px solid rgba(255,255,255,.07); border-radius:20px; background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.008)); padding:clamp(18px,3vw,30px); }
+.admin-topbar { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.07); padding-bottom:20px; margin-bottom:26px; }
+.admin-role { border:1px solid rgba(229,57,80,.25); border-radius:999px; background:rgba(229,57,80,.08); padding:7px 11px; color:#ff8292; font-size:9px; font-weight:800; letter-spacing:.16em; }
+.admin-tabs { border-bottom:1px solid rgba(255,255,255,.08); }
+.admin-tab { flex:none; border-bottom:2px solid transparent; font-weight:650; transition:color .2s ease,border-color .2s ease; }.admin-tab.is-active { border-color:#e53950; color:#fff; }
+.admin-content input,.admin-content select,.admin-content textarea,.admin-login input { border-radius:9px; border-color:rgba(255,255,255,.12); background:#0c0e13; }.admin-content input:focus,.admin-content select:focus,.admin-content textarea:focus,.admin-login input:focus { border-color:#e53950; box-shadow:0 0 0 3px rgba(229,57,80,.1); }
+.admin-content table { border-collapse:collapse; }.admin-content thead { background:#10131a; }.admin-content tbody tr { transition:background .16s ease; }.admin-content tbody tr:hover { background:rgba(255,255,255,.025); }
+.admin-content .overflow-x-auto { border-color:rgba(255,255,255,.09); border-radius:13px; background:rgba(10,12,17,.5); }
+.admin-login { border-color:rgba(255,255,255,.1); background:linear-gradient(145deg,#171a23,#0e1016); box-shadow:0 30px 90px rgba(0,0,0,.4); }
+@media (max-width: 520px) { .portal-progress-step { flex-direction:column; align-items:flex-start; gap:5px; }.portal-progress-step small { font-size:9px; } }
+
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
