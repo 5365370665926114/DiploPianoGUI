@@ -47,12 +47,12 @@ export const POST = route(async (c) => {
   const admin = await requireAdmin(c.req, "admin");
   const b = await readJson(c.req, actionBody);
   if (b.action === "ban") {
-    const rows = await db.select({ id: licenses.id }).from(licenses)
-      .where(and(eq(licenses.robloxUserId, b.user_id), eq(licenses.status, "active")));
-    for (const row of rows) await revokeLicense(row.id, "user_banned");
     await logEvent("admin.user_banned", {
       userId: b.user_id, metadata: { admin: admin.username, reason: b.reason ?? "Sem motivo informado" },
     });
+    const rows = await db.select({ id: licenses.id }).from(licenses)
+      .where(and(eq(licenses.robloxUserId, b.user_id), eq(licenses.status, "active")));
+    for (const row of rows) await revokeLicense(row.id, "user_banned");
   } else {
     await logEvent("admin.user_unbanned", {
       userId: b.user_id, metadata: { admin: admin.username, reason: b.reason ?? "Desbanimento administrativo" },
