@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DiploPianoGUI — Sua biblioteca musical para tocar no Roblox",
-  description: "Gere sua chave FREE ou desbloqueie o Premium para usar o DiploPianoGUI no seu executor Roblox.",
+  title: "DiploPianoGUI — Music Hub para Roblox",
+  description: "Descubra, organize e toque suas músicas favoritas no Roblox com a biblioteca e o player do DiploPianoGUI.",
 };
 
-export const viewport: Viewport = { themeColor: "#090a0d", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#08090c", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
