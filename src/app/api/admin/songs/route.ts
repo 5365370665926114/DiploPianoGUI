@@ -20,6 +20,8 @@ export const GET = route(async (c) => {
       catalog_type: songs.catalogType,
       payload_format: songs.payloadFormat,
       cover_url: songs.coverUrl,
+      bpm: songs.bpm,
+      source_url: songs.sourceUrl,
       is_active: songs.isActive,
       updated_at: songs.updatedAt,
     })
@@ -40,6 +42,8 @@ const upsert = z
     song_payload: z.string().min(1).max(1_500_000),
     payload_format: z.string().trim().regex(/^[A-Za-z0-9_.-]{1,32}$/).default("original"),
     cover_url: z.string().url().max(300).startsWith("https://").nullable().optional(),
+    bpm: z.number().int().min(20).max(300).nullable().optional(),
+    source_url: z.string().url().max(400).startsWith("https://").nullable().optional(),
     is_active: z.boolean().default(true),
   })
   .strict();
@@ -56,6 +60,8 @@ export const POST = route(async (c) => {
     songPayload: b.song_payload,
     payloadFormat: b.payload_format,
     coverUrl: b.cover_url ?? null,
+    bpm: b.bpm ?? null,
+    sourceUrl: b.source_url ?? null,
     isActive: b.is_active,
     updatedAt: new Date(),
   };
