@@ -1,9 +1,9 @@
-import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { songs } from "@/db/schema";
 import { requireAdmin } from "@/server/admin";
 import { route } from "@/server/http";
-import { ensureSongMetadataColumns, logEvent } from "@/server/music-admin";
+import { ensureSongMetadataColumns } from "@/server/music";
+import { logEvent } from "@/server/licenses";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +23,7 @@ const TALENTLESS_SONGS = [
 
 export const POST = route(async (c) => {
   const admin = await requireAdmin(c.req, "admin");
-  await db.execute(sql`ALTER TABLE public.diplo_songs
-    ADD COLUMN IF NOT EXISTS bpm integer,
-    ADD COLUMN IF NOT EXISTS source_url text`);
+  await ensureSongMetadataColumns();
   await db.transaction(async (tx) => {
     for (const song of TALENTLESS_SONGS) {
       const sourceUrl = `https://hellohellohell0.com/talentless-raw/SONGS/${song.slug}`;
