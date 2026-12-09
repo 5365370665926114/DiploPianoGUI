@@ -683,7 +683,7 @@ function LicenseManager:Validate(key)
 	return true
 end
 
--- Re-validates with the in-memory key (no permanent secret is stored anywhere).
+-- Re-validates with the saved/in-memory key; server validation remains authoritative.
 function LicenseManager:Refresh()
 	if not self.key or self.refreshing then
 		return false
@@ -2636,7 +2636,7 @@ local function licensePage(page, S)
 		local L = S.License.State
 		planLabel.Text = L.plan == "premium" and "Plano PREMIUM" or "Plano FREE"
 		planLabel.TextColor3 = L.plan == "premium" and C.Accent or C.Text
-		lines[1].Text = "Chave: " .. tostring(L.prefix or "-") .. "-••••  (nunca armazenada neste dispositivo)"
+		lines[1].Text = "Chave: " .. tostring(L.prefix or "-") .. "-••••  (salva localmente para reconexão automática)"
 		lines[2].Text = L.expiresAt and ("Validade: " .. fmtTime(L.expiresAt)) or "Validade: sem data de expiração fixa"
 		local u = L.usage
 		lines[3].Text = (u and u.limit) and ("Uso hoje: " .. tostring(u.used or 0) .. "/" .. tostring(u.limit) .. " músicas") or "Uso hoje: sem limite diário"
