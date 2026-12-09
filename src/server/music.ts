@@ -26,6 +26,18 @@ export type CatalogQuery = z.infer<typeof catalogQuerySchema>;
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
+let songMetadataSchemaReady: Promise<void> | null = null;
+export async function ensureSongMetadataColumns() {
+  if (!songMetadataSchemaReady) {
+    songMetadataSchemaReady = db.execute(sql`ALTER TABLE public.diplo_songs
+      ADD COLUMN IF NOT EXISTS bpm integer,
+      ADD COLUMN IF NOT EXISTS source_url text`)
+      .then(() => undefined)
+      .catch((error) => { songMetadataSchemaReady = null; throw error; });
+  }
+  await songMetadataSchemaReady;
+}
+
 /** Catalog types the license is allowed to see. Enforced in SQL, not hidden in the client. */
 async function allowedCatalogs(ctx: AuthContext): Promise<("official" | "community")[]> {
   const limits = await getPlanLimits(ctx.plan);
@@ -46,6 +58,7 @@ export interface SongSummary {
 }
 
 export async function listCatalog(ctx: AuthContext, query: CatalogQuery) {
+  await ensureSongMetadataColumns();
   const allowed = await allowedCatalogs(ctx);
   if (query.catalog === "community" && !allowed.includes("community")) {
     throw new ApiError(403, "PLAN_REQUIRED", "The community library requires the PREMIUM plan.");
@@ -102,6 +115,7 @@ export async function listCatalog(ctx: AuthContext, query: CatalogQuery) {
 /* ------------------------------------------------------------------ */
 
 export async function authorizePlay(ctx: AuthContext, songId: string, now = new Date()) {
+  await ensureSongMetadataColumns();
   const [song] = await db.select().from(songs).where(and(eq(songs.id, songId), eq(songs.isActive, true))).limit(1);
   if (!song) throw new ApiError(404, "SONG_NOT_FOUND", "Song not found.");
   const allowed = await allowedCatalogs(ctx);
