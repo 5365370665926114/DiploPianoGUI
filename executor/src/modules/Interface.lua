@@ -1,6 +1,7 @@
 -- Main window, license gate, persistent player bar, floating re-open button, confirm dialogs.
 -- Everything is created at runtime with Instance.new. No Studio objects are required.
 local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
 local Config = require("config")
 local Theme = require("Theme")
@@ -178,6 +179,10 @@ function Interface:BuildMain(S, buildPages)
 	local win = U.frame(self.Gui, { name = "Window", size = UDim2.new(0, W, 0, H), position = UDim2.new(0.5, 0, 0.5, 0), anchor = Vector2.new(0.5, 0.5), color = C.Bg, radius = Theme.Radius.Lg, stroke = true, clip = true })
 	self.Window = win
 	local scale = self:_addScale(win)
+	win.BackgroundTransparency = 0.12
+	scale.Scale = 0.965
+	U.tween(win, { BackgroundTransparency = 0 }, 0.22)
+	TweenService:Create(scale, TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 
 	-- top bar ----------------------------------------------------------------
 	local top = U.frame(win, { name = "TopBar", size = UDim2.new(1, 0, 0, 44), color = C.Bg2 })
@@ -223,7 +228,10 @@ function Interface:BuildMain(S, buildPages)
 	local body = U.frame(win, { name = "Body", size = UDim2.new(1, 0, 1, -44 - 76), position = UDim2.new(0, 0, 0, 44), transparency = 1 })
 	local sidebar = U.frame(body, { name = "Sidebar", size = UDim2.new(0, 176, 1, 0), color = C.Bg2 })
 	U.pad(sidebar, 10, 12, 10, 10)
-	U.list(sidebar, Enum.FillDirection.Vertical, 4)
+	U.list(sidebar, Enum.FillDirection.Vertical, 5)
+	U.label(sidebar, "DIPLO  /  STUDIO", { font = F.Bold, textSize = 10, color = C.TextMuted, size = UDim2.new(1, 0, 0, 15), order = -3 })
+	U.label(sidebar, "MUSIC HUB", { font = F.Bold, textSize = 16, color = C.Text, size = UDim2.new(1, 0, 0, 24), order = -2 })
+	U.frame(sidebar, { name = "SidebarAccent", size = UDim2.new(0, 42, 0, 2), color = C.Accent, radius = 1, order = -1 })
 	U.frame(body, { name = "SideLine", size = UDim2.new(0, 1, 1, 0), position = UDim2.new(0, 176, 0, 0), color = C.Border })
 	local host = U.frame(body, { name = "Pages", size = UDim2.new(1, -177, 1, 0), position = UDim2.new(0, 177, 0, 0), transparency = 1, clip = true })
 	self.Nav = Navigation.new(U, sidebar, host)
