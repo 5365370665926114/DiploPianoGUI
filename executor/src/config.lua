@@ -13,7 +13,7 @@ Config.ToggleKey = "RightShift"
 Config.SettingsFile = "DiploPianoGUI_settings.json"
 
 -- Window design size (scaled down on small screens).
-Config.WindowSize = { 920, 600 }
-Config.MinScale = 0.55
+Config.WindowSize = { 980, 640 }
+Config.MinScale = 0.52
 
 return Config
