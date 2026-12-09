@@ -16,8 +16,9 @@ export const GET = route(async (c) => {
   const [active] = await db.select({ value: count() }).from(licenses).where(and(eq(licenses.status, "active"), or(isNull(licenses.expiresAt), gt(licenses.expiresAt, now))));
   const [premium] = await db.select({ value: count() }).from(licenses).where(and(eq(licenses.status, "active"), eq(licenses.plan, "premium"), or(isNull(licenses.expiresAt), gt(licenses.expiresAt, now))));
   const [free] = await db.select({ value: count() }).from(licenses).where(and(eq(licenses.status, "active"), eq(licenses.plan, "free"), or(isNull(licenses.expiresAt), gt(licenses.expiresAt, now))));
-  const [online] = await db.select({ value: count(sql`distinct ${licenseSessions.licenseId}`) }).from(licenseSessions)
-    .where(and(isNull(licenseSessions.revokedAt), gt(licenseSessions.expiresAt, now), gt(licenseSessions.lastSeenAt, since)));
+  const [online] = await db.select({ value: count(sql`distinct ${licenses.robloxUserId}`) }).from(licenseSessions)
+    .innerJoin(licenses, eq(licenses.id, licenseSessions.licenseId))
+    .where(and(isNull(licenseSessions.revokedAt), gt(licenseSessions.expiresAt, now), gt(licenseSessions.lastSeenAt, since), eq(licenses.status, "active"), or(isNull(licenses.expiresAt), gt(licenses.expiresAt, now))));
   const [usage] = await db.select({ value: sql<number>`coalesce(sum(${dailyUsage.playsCount}), 0)` }).from(dailyUsage).where(eq(dailyUsage.usageDate, today));
   const [banned] = await db.select({ value: sql<number>`(SELECT count(*)::int FROM (SELECT DISTINCT ON (roblox_user_id) roblox_user_id, event_type FROM diplo_security_events WHERE roblox_user_id IS NOT NULL AND event_type IN ('admin.user_banned', 'admin.user_unbanned') ORDER BY roblox_user_id, created_at DESC) latest WHERE event_type = 'admin.user_banned')` }).from(securityEvents);
   return {
