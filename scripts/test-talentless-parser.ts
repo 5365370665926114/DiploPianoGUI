@@ -12,7 +12,7 @@ finishedSong()
 `, 100);
 
 if (parsed.bpm !== 128) throw new Error("BPM assignment was not parsed.");
-if (parsed.actions.length !== 6) throw new Error("Unexpected TALENTLESS action count.");
+if (parsed.actions.length !== 7) throw new Error("Unexpected TALENTLESS action count.");
 if (parsed.actions[0].type !== "keypress" || parsed.actions[0].keys !== "q" || parsed.actions[0].beats !== 0.5) {
   throw new Error("Keypress event was not parsed correctly.");
 }
