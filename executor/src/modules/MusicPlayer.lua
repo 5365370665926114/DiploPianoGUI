@@ -150,6 +150,8 @@ local function playInternal(self, song)
 		category = ticket.song.category,
 		payload = ticket.song.payload,
 		payload_format = ticket.song.payload_format,
+		bpm = ticket.song.bpm or song.bpm,
+		source_url = ticket.song.source_url or song.source_url,
 	})
 	if not lok or res == false then
 		-- load failures are NOT confirmed as a start: the quota is not consumed
