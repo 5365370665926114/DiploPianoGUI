@@ -52,3 +52,8 @@ npx tsx --test tests/executor.test.ts                  # bundle Lua: estático +
 Resumo (detalhes em `docs/THREAT_MODEL.md`): o executor é um ambiente não confiável; o UserId enviado é *declarado*, não provado; o início de reprodução é confirmado pelo cliente. O servidor garante tudo que pode garantir (plano, catálogo, cota atômica, tickets de uso único, emissão idempotente).
 
 Créditos/licenças de UI de terceiros: `executor/third_party/NOTICE.md` (nenhum código de terceiros foi embutido).
+
+
+## TALENTLESS credits
+
+The TALENTLESS catalog is integrated with permission. Original music data and song scripts are credited to **hellohellohell012321 / TALENTLESS**. See [docs/TALENTLESS_CREDITS.md](docs/TALENTLESS_CREDITS.md) for source links and integration details.
