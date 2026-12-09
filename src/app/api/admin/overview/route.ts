@@ -1,4 +1,4 @@
-import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, count, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { dailyUsage, licenses, licenseSessions, robloxAccounts } from "@/db/schema";
 import { requireAdmin } from "@/server/admin";
@@ -13,9 +13,9 @@ export const GET = route(async (c) => {
   const since = new Date(now.getTime() - 2 * 60 * 1000);
   const today = usageDate(now);
   const [accounts] = await db.select({ value: count() }).from(robloxAccounts);
-  const [active] = await db.select({ value: count() }).from(licenses).where(eq(licenses.status, "active"));
-  const [premium] = await db.select({ value: count() }).from(licenses).where(and(eq(licenses.status, "active"), eq(licenses.plan, "premium")));
-  const [free] = await db.select({ value: count() }).from(licenses).where(and(eq(licenses.status, "active"), eq(licenses.plan, "free")));
+  const [active] = await db.select({ value: count() }).from(licenses).where(and(eq(licenses.status, "active"), or(isNull(licenses.expiresAt), gt(licenses.expiresAt, now))));
+  const [premium] = await db.select({ value: count() }).from(licenses).where(and(eq(licenses.status, "active"), eq(licenses.plan, "premium"), or(isNull(licenses.expiresAt), gt(licenses.expiresAt, now))));
+  const [free] = await db.select({ value: count() }).from(licenses).where(and(eq(licenses.status, "active"), eq(licenses.plan, "free"), or(isNull(licenses.expiresAt), gt(licenses.expiresAt, now))));
   const [online] = await db.select({ value: count(sql`distinct ${licenseSessions.licenseId}`) }).from(licenseSessions)
     .where(and(isNull(licenseSessions.revokedAt), gt(licenseSessions.expiresAt, now), gt(licenseSessions.lastSeenAt, since)));
   const [usage] = await db.select({ value: sql<number>`coalesce(sum(${dailyUsage.playsCount}), 0)` }).from(dailyUsage).where(eq(dailyUsage.usageDate, today));
