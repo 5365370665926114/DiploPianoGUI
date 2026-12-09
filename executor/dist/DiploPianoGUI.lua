@@ -709,8 +709,9 @@ function LicenseManager:StartAutoRefresh()
 				break
 			end
 			if self.State.valid then
-				self.api:Ping()
-				if os.clock() > self.deadline - 90 then self:Refresh() end
+				local pingOk, pingError = self.api:Ping()
+				if not pingOk and pingError and FATAL[pingError.code] then self:Refresh() end
+				if self.State.valid and os.clock() > self.deadline - 90 then self:Refresh() end
 			end
 		end
 	end)
