@@ -12,11 +12,44 @@ const SOURCE_ORIGIN = "https://hellohellohell0.com/talentless-raw/SONGS/";
 const MAX_SOURCE_BYTES = 1_500_000;
 const MAX_ACTIONS = 120_000;
 
+function decodeLuaString(raw: string): string {
+  const long = /^\\[(=*)\\[([\\s\\S]*)\\]\\1\\]$/.exec(raw);
+  if (long) return long[2].replace(/^\\r?\\n/, "");
+  const quote = raw[0];
+  if ((quote !== '"' && quote !== "'") || raw[raw.length - 1] !== quote) throw new Error("Literal Lua inválido.");
+  const input = raw.slice(1, -1);
+  let out = "";
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch !== "\\\\") { out += ch; continue; }
+    const next = input[++i];
+    if (next === undefined) throw new Error("Escape Lua incompleto.");
+    const simple: Record<string, string> = { a: "\\u0007", b: "\\b", f: "\\f", n: "\\n", r: "\\r", t: "\\t", v: "\\u000b", "\\\\": "\\\\", '"': '"', "'": "'" };
+    if (next in simple) { out += simple[next]; continue; }
+    if (next === "z") { while (i + 1 < input.length && /\\s/.test(input[i + 1])) i++; continue; }
+    if (next === "x") {
+      const hex = input.slice(i + 1, i + 3);
+      if (!/^[0-9a-fA-F]{2}$/.test(hex)) throw new Error("Escape hexadecimal Lua inválido.");
+      out += String.fromCharCode(parseInt(hex, 16)); i += 2; continue;
+    }
+    if (/[0-9]/.test(next)) {
+      let digits = next;
+      while (digits.length < 3 && /[0-9]/.test(input[i + 1] ?? "")) digits += input[++i];
+      const code = Number(digits);
+      if (code > 255) throw new Error("Escape decimal Lua fora do intervalo.");
+      out += String.fromCharCode(code); continue;
+    }
+    if (next === "\\n") { out += "\\n"; continue; }
+    out += next;
+  }
+  return out;
+}
+
 function evaluate(node: any, variables: Map<string, unknown>): unknown {
   if (!node || typeof node !== "object") throw new Error("Expressão Lua inválida.");
   switch (node.type) {
     case "NumericLiteral": return node.value;
-    case "StringLiteral": return node.value;
+    case "StringLiteral": return typeof node.value === "string" ? node.value : decodeLuaString(node.raw);
     case "BooleanLiteral": return node.value;
     case "NilLiteral": return null;
     case "Identifier":
@@ -90,7 +123,7 @@ export function parseTalentlessSource(source: string, defaultBpm: number) {
       if (name === "keypress" || name === "pressKey" || name === "keysequence16") {
         const keys = args[0];
         const beats = args[1];
-        if (typeof keys !== "string" || !keys.length || keys.length > 32) throw new Error("Teclas da música inválidas: " + JSON.stringify({ name, args, callArguments: call.arguments, base: call.base }));
+        if (typeof keys !== "string" || !keys.length || keys.length > 32) throw new Error("Teclas da música inválidas.");
         if (!(typeof beats === "number" && Number.isFinite(beats) && beats >= 0 && beats <= 64) && beats !== "short") {
           throw new Error("Duração de nota inválida.");
         }
