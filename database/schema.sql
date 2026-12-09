@@ -223,6 +223,8 @@ CREATE TABLE public.diplo_songs (
     song_payload text NOT NULL,
     payload_format text DEFAULT 'original'::text NOT NULL,
     cover_url text,
+    bpm integer,
+    source_url text,
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
