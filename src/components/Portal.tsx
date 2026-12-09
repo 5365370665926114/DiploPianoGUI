@@ -74,6 +74,7 @@ export function Portal() {
   }, [choose]);
 
   const proofRequired = plan && cfg ? cfg.proof_required[plan] : true;
+  const progressIndex = step === "done" || step === "key" ? 3 : step === "issue" || step === "proof" ? 2 : step === "confirm" || step === "username" ? 1 : 0;
 
   async function lookup(e: React.FormEvent) {
     e.preventDefault();
@@ -166,7 +167,9 @@ export function Portal() {
   }
 
   return (
-    <div className="mt-8 rounded-2xl border border-line bg-panel p-6 sm:p-8" aria-live="polite">
+    <div className="portal-card mt-8" aria-live="polite">
+      <div className="mb-7 flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-brand">PORTAL DE ATIVAÇÃO</p><h3 className="mt-2 text-xl font-semibold tracking-tight">Sua licença DiploPiano</h3><p className="mt-1 text-xs text-dim">Ativação segura, guiada passo a passo.</p></div><span className="rounded-full border border-white/10 bg-white/[.03] px-3 py-1.5 text-[9px] font-semibold tracking-wider text-white/45">ETAPA {progressIndex + 1} / 4</span></div>
+      <div className="portal-progress" aria-label="Progresso da ativação">{["Plano","Conta","Verificação","Chave"].map((label,i)=><div key={label} className={i <= progressIndex ? "portal-progress-step is-active" : "portal-progress-step"}><span>{i < progressIndex ? "✓" : "0" + (i+1)}</span><small>{label}</small></div>)}</div>
       {step === "plan" && (
         <div>
           <p className="text-sm text-dim">Escolha o plano para começar:</p>
