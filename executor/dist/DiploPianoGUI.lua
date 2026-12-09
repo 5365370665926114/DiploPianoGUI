@@ -1551,7 +1551,10 @@ function Navigation:Go(id)
 		end
 	end
 	self.current = id
-	self.pages[id].Visible = true
+	local activePage = self.pages[id]
+	activePage.Visible = true
+	activePage.Position = UDim2.new(0, 7, 0, 0)
+	TweenService:Create(activePage, TweenInfo.new(0.18, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Position = UDim2.new(0, 0, 0, 0) }):Play()
 	self:_paint(id, true)
 	local ctl = self.controllers[id]
 	if ctl and ctl.OnShow then
