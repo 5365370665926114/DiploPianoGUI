@@ -5,12 +5,13 @@ import { songs } from "@/db/schema";
 import { requireAdmin } from "@/server/admin";
 import { readJson, route } from "@/server/http";
 import { logEvent } from "@/server/licenses";
-import { songIdSchema } from "@/server/music";
+import { ensureSongMetadataColumns, songIdSchema } from "@/server/music";
 
 export const dynamic = "force-dynamic";
 
 export const GET = route(async (c) => {
   await requireAdmin(c.req, "viewer");
+  await ensureSongMetadataColumns();
   const rows = await db
     .select({
       id: songs.id,
@@ -50,6 +51,7 @@ const upsert = z
 
 export const POST = route(async (c) => {
   const admin = await requireAdmin(c.req, "admin");
+  await ensureSongMetadataColumns();
   const b = await readJson(c.req, upsert, 2_000_000);
   const values = {
     id: b.id,
