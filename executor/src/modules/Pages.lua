@@ -1,6 +1,7 @@
 -- The eight tabs. Each page is built once (lazily) and only shown/hidden afterwards.
 -- No data is invented: empty states are shown when the server returns nothing.
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local Theme = require("Theme")
 local RuntimeCapabilities = require("RuntimeCapabilities")
 
@@ -117,16 +118,39 @@ local function buildSongList(U, parent, S, opts)
 		for i, song in ipairs(obj.items) do
 			local ref = { song = song }
 			if obj.mode == "grid" then
-				local card = U.card(holder, { name = "Song", size = UDim2.new(0, 212, 0, 198), order = i, clip = true })
-				drawCover(U, card, song, UDim2.new(1, 0, 0, 100), 0)
-				ref.title = U.label(card, song.title, { font = F.Bold, truncate = true, position = UDim2.new(0, 12, 0, 108), size = UDim2.new(1, -24, 0, 18) })
-				U.label(card, song.artist or "Artista desconhecido", { color = C.TextDim, textSize = Theme.Text.Small + 1, truncate = true, position = UDim2.new(0, 12, 0, 127), size = UDim2.new(1, -24, 0, 16) })
-				if song.category then
-					local p = U.pill(card, song.category, C.TextDim)
-					p.Frame.Position = UDim2.new(0, 12, 0, 148)
+				local card = U.card(holder, { name = "SongCard", size = UDim2.new(0, 212, 0, 198), order = i, clip = true, color = C.Surface })
+				local stroke = card:FindFirstChildOfClass("UIStroke")
+				if stroke then stroke.Color, stroke.Transparency = C.Border, 0.12 end
+				local scale = U.new("UIScale", { Scale = 0.94 }, card)
+				local cover = drawCover(U, card, song, UDim2.new(1, 0, 0, 104), 0)
+				cover.BackgroundTransparency = 0.08
+				U.new("UIGradient", { Rotation = 18, Color = ColorSequence.new(coverColor(song.id or song.title or "diplo"), C.Bg2) }, cover)
+				local topLine = U.frame(card, { name = "AccentLine", size = UDim2.new(0, 34, 0, 3), position = UDim2.new(0, 12, 0, 110), color = C.Accent, radius = 2 })
+				ref.title = U.label(card, song.title, { font = F.Bold, textSize = 13, truncate = true, position = UDim2.new(0, 12, 0, 120), size = UDim2.new(1, -24, 0, 18) })
+				U.label(card, song.artist or "Artista desconhecido", { color = C.TextDim, textSize = Theme.Text.Small + 1, truncate = true, position = UDim2.new(0, 12, 0, 140), size = UDim2.new(1, -24, 0, 15) })
+				local meta = song.bpm and ("BPM " .. tostring(song.bpm)) or (song.category or song.meta or "PIANO TRACK")
+				U.label(card, string.upper(tostring(meta)), { color = C.TextMuted, textSize = 9, font = F.Medium, truncate = true, position = UDim2.new(0, 12, 0, 160), size = UDim2.new(1, -24, 0, 12) })
+				local origin = song.source or song.source_name or song.origin
+				if origin then
+					local badge = U.pill(card, string.upper(tostring(origin)), C.Accent, { textColor = C.Accent })
+					badge.Frame.Position = UDim2.new(0, 12, 1, -11)
+					badge.Frame.AnchorPoint = Vector2.new(0, 1)
 				end
-				U.button(card, { text = "Tocar", variant = "primary", size = UDim2.new(0, 70, 0, 28), position = UDim2.new(1, -12, 1, -10), anchor = Vector2.new(1, 1), onClick = function() playAt(i) end })
-				ref.star = U.button(card, { text = "☆", variant = "ghost", size = UDim2.new(0, 32, 0, 28), position = UDim2.new(1, -90, 1, -10), anchor = Vector2.new(1, 1), textSize = 16, onClick = function() toggleFav(song) end })
+				U.button(card, { text = "▶", variant = "primary", size = UDim2.new(0, 42, 0, 30), position = UDim2.new(1, -12, 1, -10), anchor = Vector2.new(1, 1), radius = 10, onClick = function() playAt(i) end })
+				ref.star = U.button(card, { text = "☆", variant = "ghost", size = UDim2.new(0, 32, 0, 28), position = UDim2.new(1, -60, 1, -10), anchor = Vector2.new(1, 1), textSize = 16, onClick = function() toggleFav(song) end })
+				card.MouseEnter:Connect(function()
+					U.tween(scale, { Scale = 1.025 }, 0.16)
+					if stroke then U.tween(stroke, { Color = C.Accent, Transparency = 0.04 }, 0.16) end
+					U.tween(topLine, { Size = UDim2.new(0, 58, 0, 3) }, 0.16)
+				end)
+				card.MouseLeave:Connect(function()
+					U.tween(scale, { Scale = 1 }, 0.16)
+					if stroke then U.tween(stroke, { Color = C.Border, Transparency = 0.12 }, 0.16) end
+					U.tween(topLine, { Size = UDim2.new(0, 34, 0, 3) }, 0.16)
+				end)
+				task.delay(math.min(i * 0.018, 0.24), function()
+					if card.Parent then TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play() end
+				end)
 			else
 				local row = U.card(holder, { name = "Song", size = UDim2.new(1, 0, 0, 58), order = i })
 				drawCover(U, row, song, UDim2.new(0, 42, 0, 42), R.Sm).Position = UDim2.new(0, 8, 0.5, -21)
@@ -173,12 +197,15 @@ end
 local function songBrowser(U, parent, S, cfg)
 	local root = U.frame(parent, { name = "Browser", transparency = 1 })
 	U.pad(root, 20, 18, 12, 0)
-	U.label(root, cfg.title, { font = F.Bold, textSize = 22, size = UDim2.new(1, 0, 0, 28) })
-	U.label(root, cfg.subtitle, { color = C.TextDim, position = UDim2.new(0, 0, 0, 30), size = UDim2.new(1, 0, 0, 18) })
+	local eyebrow = U.pill(root, "DIPLO  /  MUSIC DISCOVERY", C.Accent, { dot = true, textColor = C.Accent })
+	eyebrow.Frame.Position = UDim2.new(0, 0, 0, 0)
+	U.label(root, cfg.title, { font = F.Bold, textSize = 24, size = UDim2.new(1, 0, 0, 30), position = UDim2.new(0, 0, 0, 26) })
+	U.label(root, cfg.subtitle, { color = C.TextDim, position = UDim2.new(0, 0, 0, 57), size = UDim2.new(1, 0, 0, 18) })
+	local headerAccent = U.frame(root, { name = "HeaderAccent", size = UDim2.new(0, 3, 0, 64), position = UDim2.new(1, -3, 0, 0), color = C.Accent, radius = 2 })
 
 	local st = { q = "", category = nil, page = 1, total = 0, items = {}, token = 0, loaded = false, debounce = 0, cats = "" }
 	local list
-	local chips = U.new("ScrollingFrame", { Name = "Chips", Size = UDim2.new(1, -8, 0, 30), Position = UDim2.new(0, 0, 0, 104), BackgroundTransparency = 1, ScrollBarThickness = 0, CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.X, ScrollingDirection = Enum.ScrollingDirection.X }, root)
+	local chips = U.new("ScrollingFrame", { Name = "Chips", Size = UDim2.new(1, -8, 0, 30), Position = UDim2.new(0, 0, 0, 132), BackgroundTransparency = 1, ScrollBarThickness = 0, CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.X, ScrollingDirection = Enum.ScrollingDirection.X }, root)
 	U.list(chips, H, 8, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 
 	local load
@@ -230,7 +257,7 @@ local function songBrowser(U, parent, S, cfg)
 		end
 	end
 
-	local searchInput = U.input(root, { placeholder = "Buscar por nome ou artista...", position = UDim2.new(0, 0, 0, 58), size = UDim2.new(1, -188, 0, 36), onChanged = function(text)
+	local searchInput = U.input(root, { placeholder = "Buscar por nome ou artista...", position = UDim2.new(0, 0, 0, 86), size = UDim2.new(1, -188, 0, 38), onChanged = function(text)
 		st.q = string.gsub(text, "^%s*(.-)%s*$", "%1")
 		st.debounce = st.debounce + 1
 		local my = st.debounce
@@ -244,10 +271,10 @@ local function songBrowser(U, parent, S, cfg)
 		gridBtn.Instance.BackgroundColor3 = m == "grid" and C.Accent or C.Elevated
 		listBtn.Instance.BackgroundColor3 = m == "list" and C.Accent or C.Elevated
 	end
-	gridBtn = U.button(root, { text = "Cards", size = UDim2.new(0, 84, 0, 36), position = UDim2.new(1, -176, 0, 58), onClick = function() S.Settings:Set("viewMode", "grid") list.SetMode("grid") paintMode() end })
-	listBtn = U.button(root, { text = "Lista", size = UDim2.new(0, 84, 0, 36), position = UDim2.new(1, -88, 0, 58), onClick = function() S.Settings:Set("viewMode", "list") list.SetMode("list") paintMode() end })
+	gridBtn = U.button(root, { text = "Cards", size = UDim2.new(0, 84, 0, 36), position = UDim2.new(1, -176, 0, 86), onClick = function() S.Settings:Set("viewMode", "grid") list.SetMode("grid") paintMode() end })
+	listBtn = U.button(root, { text = "Lista", size = UDim2.new(0, 84, 0, 36), position = UDim2.new(1, -88, 0, 86), onClick = function() S.Settings:Set("viewMode", "list") list.SetMode("list") paintMode() end })
 
-	list = buildSongList(U, root, S, { size = UDim2.new(1, 0, 1, -144), position = UDim2.new(0, 0, 0, 144), mode = S.Settings:Get("viewMode") })
+	list = buildSongList(U, root, S, { size = UDim2.new(1, 0, 1, -174), position = UDim2.new(0, 0, 0, 174), mode = S.Settings:Get("viewMode") })
 	paintMode()
 	return {
 		Frame = root,
@@ -263,7 +290,7 @@ end
 
 -- Pages --------------------------------------------------------------------------------
 local function libraryPage(page, S)
-	local b = songBrowser(S.U, page, S, { title = "Biblioteca", subtitle = "Catálogo oficial DiploPiano", catalog = "official" })
+	local b = songBrowser(S.U, page, S, { title = "Script Hub", subtitle = "Descubra, organize e toque sua próxima música.", catalog = "official" })
 	b.Frame.Size = UDim2.new(1, 0, 1, 0)
 	return b
 end
@@ -667,7 +694,7 @@ function Pages.Register(nav, S)
 		return function(page) return fn(page, S) end
 	end
 	nav:Register({ id = "home", label = "Início", glyph = "I", build = wrap(homePage) })
-	nav:Register({ id = "library", label = "Biblioteca", glyph = "B", build = wrap(libraryPage) })
+	nav:Register({ id = "library", label = "Script Hub", glyph = "D", build = wrap(libraryPage) })
 	nav:Register({ id = "community", label = "Comunidade", glyph = "C", badge = "PRO", build = wrap(communityPage) })
 	nav:Register({ id = "favorites", label = "Favoritos", glyph = "F", build = wrap(favoritesPage) })
 	nav:Register({ id = "history", label = "Histórico", glyph = "H", build = wrap(historyPage) })
