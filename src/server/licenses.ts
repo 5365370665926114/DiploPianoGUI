@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   dailyUsage,
@@ -186,6 +186,54 @@ export async function issuePremium(input: { userId: number; idempotencyKey: stri
   return { kind: "issued", license };
 }
 
+/** Latest administrative ban event is authoritative. */
+export async function isUserBanned(userId: number): Promise<boolean> {
+  const [event] = await db.select({ eventType: securityEvents.eventType })
+    .from(securityEvents)
+    .where(and(eq(securityEvents.robloxUserId, userId), inArray(securityEvents.eventType, ["admin.user_banned", "admin.user_unbanned"])))
+    .orderBy(desc(securityEvents.createdAt)).limit(1);
+  return event?.eventType === "admin.user_banned";
+}
+
+/** Admin-only issuance: Game Pass is intentionally bypassed, but caller must requireAdmin("admin"). */
+export async function issueAdminLicense(input: { userId: number; plan: Plan; now?: Date }): Promise<IssuedLicense> {
+  const now = input.now ?? new Date();
+  const [account] = await db.select({ id: robloxAccounts.id }).from(robloxAccounts)
+    .where(eq(robloxAccounts.robloxUserId, input.userId)).limit(1);
+  if (!account) throw new ApiError(404, "ACCOUNT_NOT_FOUND", "Faça a verificação/localização da conta Roblox antes de emitir uma key.");
+  if (await isUserBanned(input.userId)) throw new ApiError(403, "USER_BANNED", "Desbane o usuário antes de emitir uma licença.");
+  const limits = await getPlanLimits(input.plan);
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`admin-issue:${input.userId}`}, 0))`);
+    const old = await tx.update(licenses)
+      .set({ status: "revoked", revokedAt: now, revocationReason: "admin_reissued" })
+      .where(and(eq(licenses.robloxUserId, input.userId), eq(licenses.status, "active")))
+      .returning({ id: licenses.id });
+    for (const item of old) {
+      await tx.update(licenseSessions).set({ revokedAt: now })
+        .where(and(eq(licenseSessions.licenseId, item.id), isNull(licenseSessions.revokedAt)));
+      await tx.update(keyDeliveries).set({ encryptedKey: null }).where(eq(keyDeliveries.licenseId, item.id));
+    }
+    const { key, prefix } = generateLicenseKey(input.plan);
+    const expiresAt = input.plan === "premium" ? null
+      : limits.licenseTtlDays ? new Date(now.getTime() + limits.licenseTtlDays * 86_400_000) : null;
+    const [license] = await tx.insert(licenses).values({
+      robloxUserId: input.userId, keyHash: hashLicenseKey(key), keyPrefix: prefix,
+      plan: input.plan, status: "active", identityProof: "admin_grant",
+      permissionsVersion: 1, createdAt: now, expiresAt,
+    }).returning();
+    const deliveryExpiresAt = new Date(now.getTime() + TIMINGS.deliveryTtlSeconds * 1000);
+    await tx.insert(keyDeliveries).values({
+      licenseId: license.id, encryptedKey: encryptSecret("key-delivery", key), expiresAt: deliveryExpiresAt,
+    });
+    await tx.insert(securityEvents).values({
+      eventType: "admin.license_issued", robloxUserId: input.userId, licenseId: license.id,
+      metadata: { plan: input.plan, permanent: input.plan === "premium" },
+    });
+    return { licenseId: license.id, key, keyPrefix: prefix, plan: input.plan, expiresAt, deliveryExpiresAt, replay: false };
+  });
+}
+
 export async function acknowledgeKey(rawKey: string, now = new Date()): Promise<boolean> {
   const key = normalizeKey(rawKey);
   if (!LICENSE_KEY_REGEX.test(key)) return false;
@@ -242,13 +290,14 @@ export async function validateLicense(input: { key: string; declaredUserId: numb
     throw invalid;
   }
   if (lic.status !== "active") throw new ApiError(403, "LICENSE_REVOKED", "This license was revoked or replaced by a newer key.");
+  if (await isUserBanned(lic.robloxUserId)) throw new ApiError(403, "USER_BANNED", "Esta conta foi banida do DiploPiano.");
   if (lic.expiresAt && lic.expiresAt <= now) throw new ApiError(403, "LICENSE_EXPIRED", "This license has expired. Request a new key in the portal.");
   // Consistency check only: the executor cannot prove LocalPlayer identity (see docs/THREAT_MODEL.md).
   if (lic.robloxUserId !== input.declaredUserId) {
     await logEvent("license.user_mismatch", { licenseId: lic.id, userId: input.declaredUserId });
     throw new ApiError(403, "USER_MISMATCH", "This key belongs to a different Roblox account.");
   }
-  if (lic.plan === "premium") await revalidatePremium(lic, now);
+  if (lic.plan === "premium" && lic.identityProof !== "admin_grant") await revalidatePremium(lic, now);
 
   const sid = randomToken(24);
   const expiresAt = new Date(now.getTime() + TIMINGS.accessTokenSeconds * 1000);
@@ -325,6 +374,7 @@ export async function authenticateToken(token: string | null, now = new Date()):
   if (row.session.revokedAt) throw new ApiError(401, "SESSION_REVOKED", "This session was revoked. Validate your license again.");
   if (row.session.expiresAt <= now) throw new ApiError(401, "TOKEN_EXPIRED", "Session expired. Validate your license again.");
   if (row.license.status !== "active") throw new ApiError(403, "LICENSE_REVOKED", "This license was revoked.");
+  if (await isUserBanned(row.license.robloxUserId)) throw new ApiError(403, "USER_BANNED", "Esta conta foi banida do DiploPiano.");
   if (row.license.expiresAt && row.license.expiresAt <= now) throw new ApiError(403, "LICENSE_EXPIRED", "This license has expired.");
   if (row.license.permissionsVersion !== p.pv) throw new ApiError(401, "TOKEN_EXPIRED", "Permissions changed. Validate your license again.");
   await db.update(licenseSessions).set({ lastSeenAt: now }).where(eq(licenseSessions.id, row.session.id));
