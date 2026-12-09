@@ -87,7 +87,7 @@ function LicenseManager:Validate(key)
 	return true
 end
 
--- Re-validates with the in-memory key (no permanent secret is stored anywhere).
+-- Re-validates with the saved/in-memory key; server validation remains authoritative.
 function LicenseManager:Refresh()
 	if not self.key or self.refreshing then
 		return false
