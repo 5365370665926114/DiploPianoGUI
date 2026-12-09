@@ -246,7 +246,7 @@ function Settings({ me }: { me: Me }) {
 
 
 interface OverviewData {
-  total_users: number; active_licenses: number; premium_licenses: number;
+  total_users: number; banned_users: number; active_licenses: number; premium_licenses: number;
   free_licenses: number; online_now: number; plays_today: number;
 }
 function Overview() {
@@ -259,7 +259,7 @@ function Overview() {
   useEffect(() => { void load(); const id = window.setInterval(() => void load(), 15000); return () => window.clearInterval(id); }, [load]);
   if (!data) return <p className="text-dim">{error || "Carregando estatísticas..."}</p>;
   const cards = [
-    ["Usuários cadastrados", data.total_users], ["Online agora", data.online_now],
+    ["Usuários cadastrados", data.total_users], ["Banidos", data.banned_users], ["Online agora", data.online_now],
     ["Licenças ativas", data.active_licenses], ["Premium", data.premium_licenses],
     ["Free", data.free_licenses], ["Músicas tocadas hoje", data.plays_today],
   ];
